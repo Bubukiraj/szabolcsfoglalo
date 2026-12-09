@@ -1139,10 +1139,22 @@ class SzabolcsGame {
   advanceBattleTurn() {
     this.clearBattleAnimations();
     this.actionLocked = false;
-    this.activePlayerIdx = (this.activePlayerIdx + 1) % this.players.length;
-    if (this.activePlayerIdx === 0) {
-      this.currentRound++;
+
+    const livingPlayers = this.players.filter(p => p.alive);
+    if (livingPlayers.length <= 1) {
+      this.endGame();
+      return;
     }
+
+    let steps = 0;
+    do {
+      this.activePlayerIdx = (this.activePlayerIdx + 1) % this.players.length;
+      if (this.activePlayerIdx === 0) {
+        this.currentRound++;
+      }
+      steps++;
+    } while (!this.players[this.activePlayerIdx].alive && steps < this.players.length);
+
     const t = setTimeout(() => this.promptNextBattleTurn(), 1000);
     this.animTimeouts.push(t);
   }
