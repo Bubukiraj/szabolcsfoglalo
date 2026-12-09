@@ -200,6 +200,7 @@ class SzabolcsGame {
     
     document.getElementById('btn-restart').addEventListener('click', () => {
       this.resetAllTimers();
+      if (this.multiplayer) this.multiplayer.clearSavedSession();
       this.openStartModal();
     });
 
@@ -2262,6 +2263,7 @@ class SzabolcsGame {
     this.resetAllTimers();
     this.cleanTargetableCells();
     this.clearBattleAnimations();
+    if (this.multiplayer) this.multiplayer.clearSavedSession();
     sounds.playVictory();
 
     const ranking = [...this.players].sort((a, b) => {
@@ -2312,7 +2314,7 @@ class SzabolcsGame {
   
   
   
-  startOnlineMultiplayerGame(roster, myPlayerId, isHost) {
+  startOnlineMultiplayerGame(roster, myPlayerId, isHost, isReconnect = false) {
     this.resetAllTimers();
     this.isOnlineGame = true;
     this.myPlayerId = myPlayerId;
@@ -2369,9 +2371,17 @@ class SzabolcsGame {
 
     this.dom.logArea.innerHTML = '';
     const myName = this.players.find(p => p.id === this.myPlayerId)?.name || 'Player';
-    this.logEvent(`🌐 5-player online campaign started! Connected as: ${myName} (${this.myPlayerId})`, 'gold');
     this.closeModal();
 
+    if (isReconnect) {
+      this.actionLocked = true;
+      this.logEvent(`🔄 Reconnected as ${myName}! Syncing current match state...`, 'gold');
+      this.updateTurnBanner('🔄 Reconnected! Syncing map with host...', 'Syncing');
+      if (this.multiplayer) this.multiplayer.showNotification('🔄 Reconnected! Syncing match...');
+      return;
+    }
+
+    this.logEvent(`🌐 5-player online campaign started! Connected as: ${myName} (${this.myPlayerId})`, 'gold');
     this.startBaseSelectionPhase();
   }
 
@@ -2459,8 +2469,30 @@ class SzabolcsGame {
     this.executeBattleDuel(attacker, defender, attackerCity, targetCity);
   }
 
+  buildStateSnapshot() {
+    return {
+      phase: this.phase,
+      currentRound: this.currentRound,
+      activePlayerIdx: this.activePlayerIdx,
+      territoryOwners: { ...this.territoryOwners },
+      players: this.players.map(p => ({
+        id: p.id,
+        name: p.name,
+        score: p.score,
+        towers: p.towers,
+        castleCity: p.castleCity,
+        alive: p.alive,
+        isBot: p.isBot
+      }))
+    };
+  }
+
   applyRemoteStateSync(payload) {
     if (!payload || this.isHost) return;
+    if (payload.phase) this.phase = payload.phase;
+    if (typeof payload.currentRound === 'number') this.currentRound = payload.currentRound;
+    if (typeof payload.activePlayerIdx === 'number') this.activePlayerIdx = payload.activePlayerIdx;
+
     if (payload.territoryOwners) {
       this.territoryOwners = payload.territoryOwners;
       this.mapData.cities.forEach(c => {
@@ -2469,23 +2501,90 @@ class SzabolcsGame {
         if (poly) {
           poly.setAttribute('class', ownerId ? `territory-cell ${ownerId}-owner` : 'territory-cell neutral');
         }
+        const castleBadge = document.getElementById(`castle-${c.id}`);
+        if (castleBadge) {
+          castleBadge.style.display = 'none';
+          castleBadge.innerHTML = '';
+        }
       });
     }
-    if (payload.scores) {
-      payload.scores.forEach(s => {
+
+    const playerUpdates = payload.players || payload.scores;
+    if (playerUpdates) {
+      playerUpdates.forEach(s => {
         const p = this.players.find(x => x.id === s.id);
         if (p) {
           p.score = s.score;
           p.towers = s.towers;
           p.castleCity = s.castleCity;
+          if (typeof s.alive === 'boolean') p.alive = s.alive;
+          if (typeof s.isBot === 'boolean') p.isBot = s.isBot;
+
           const idx = this.players.indexOf(p);
           const card = this.dom.pCards[idx];
           if (card) {
-            card.querySelector('.score').innerText = p.score;
-            card.querySelector('.castle-towers').innerText = '🏰 '.repeat(Math.max(0, p.towers));
+            const botTag = card.querySelector('.bot-tag');
+            if (botTag) botTag.style.display = p.isBot ? 'inline-block' : 'none';
+            const avatar = card.querySelector('.player-avatar');
+            if (avatar) avatar.innerText = p.isBot ? '🤖' : (p.name ? p.name.charAt(0).toUpperCase() : 'P');
+          }
+
+          if (p.castleCity) {
+            const city = this.mapData.cities.find(c => c.id === p.castleCity);
+            if (city) this.updateCastleBadge(city, p, p.towers);
           }
         }
       });
+    }
+
+    this.updatePlayerScorecards();
+    this.highlightActiveCard(this.activePlayerIdx);
+
+    if (this.phase === 'BASE_SELECT') {
+      this.dom.phaseText.innerText = 'Phase 1: Base Selection';
+      this.dom.roundText.innerText = 'Start';
+      const cur = this.players[this.activePlayerIdx];
+      if (cur && cur.id === this.myPlayerId) {
+        this.actionLocked = false;
+        this.updateTurnBanner('🚩 YOUR TURN: Choose a base territory on the map!', 'Phase 1');
+        this.markAvailableBaseCities();
+      } else if (cur) {
+        this.updateTurnBanner(`🚩 ${cur.name} is choosing a base...`, 'Phase 1');
+      }
+    } else if (this.phase === 'EXPANSION') {
+      this.dom.phaseText.innerText = 'Phase 2: Expansion';
+      const freeCount = this.mapData.cities.filter(c => !this.territoryOwners[c.id]).length;
+      this.dom.roundText.innerText = `Expansion Round ${this.currentRound} (${freeCount} free)`;
+      this.updateTurnBanner(`🚩 Expansion Round ${this.currentRound} (${freeCount} free territories left)`, 'Expansion');
+    } else if (this.phase === 'BATTLE') {
+      this.dom.phaseText.innerText = 'Phase 3: Battles & Sieges';
+      this.dom.roundText.innerText = `Battle Round ${this.currentRound} / ${this.maxBattleRounds}`;
+      const attacker = this.players[this.activePlayerIdx];
+      if (attacker && attacker.id === this.myPlayerId) {
+        this.actionLocked = false;
+        const targets = this.getValidAttackTargets(attacker);
+        this.updateTurnBanner('⚔️ YOUR ATTACK TURN! Choose an adjacent enemy territory!', `Battle ${this.currentRound}`);
+        this.markAttackTargets(targets);
+      } else if (attacker) {
+        this.updateTurnBanner(`⚔️ ${attacker.name} is planning an attack...`, `Battle ${this.currentRound}`);
+      }
+    }
+  }
+
+  handlePlayerReconnect(playerId, playerName) {
+    const p = this.players.find(x => x.id === playerId);
+    if (!p) return;
+    p.isBot = false;
+    const card = this.dom.pCards[this.players.indexOf(p)];
+    if (card) {
+      const botTag = card.querySelector('.bot-tag');
+      if (botTag) botTag.style.display = 'none';
+      const avatar = card.querySelector('.player-avatar');
+      if (avatar) avatar.innerText = p.name ? p.name.charAt(0).toUpperCase() : 'P';
+    }
+    this.logEvent(`🔄 ${playerName} reconnected and took back control!`, p.color);
+    if (this.multiplayer) {
+      this.multiplayer.showNotification(`🔄 ${playerName} reconnected!`);
     }
   }
 

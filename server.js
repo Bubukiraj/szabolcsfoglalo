@@ -84,6 +84,10 @@ function getNextBotTemplate(existingPlayers) {
   return HISTORICAL_BOTS.find(b => !usedNames.has(b.name)) || HISTORICAL_BOTS[existingPlayers.length % HISTORICAL_BOTS.length];
 }
 
+function generateReconnectToken() {
+  return Math.random().toString(36).slice(2) + Date.now().toString(36);
+}
+
 io.on('connection', (socket) => {
   console.log(`[Socket] New connection: ${socket.id}`);
 
@@ -94,6 +98,7 @@ io.on('connection', (socket) => {
       roomCode = generateRoomCode();
     }
 
+    const reconnectToken = generateReconnectToken();
     const hostPlayer = {
       socketId: socket.id,
       id: 'p1',
@@ -102,7 +107,8 @@ io.on('connection', (socket) => {
       colorHex: '#e74c3c',
       isHost: true,
       isBot: false,
-      isReady: true
+      isReady: true,
+      reconnectToken
     };
 
     const room = {
@@ -110,6 +116,7 @@ io.on('connection', (socket) => {
       hostSocketId: socket.id,
       players: [hostPlayer],
       started: false,
+      cleanupTimer: null,
       createdAt: Date.now()
     };
 
@@ -123,10 +130,68 @@ io.on('connection', (socket) => {
     socket.emit('room_created', {
       roomCode: roomCode,
       players: room.players,
-      myPlayerId: 'p1'
+      myPlayerId: 'p1',
+      reconnectToken
     });
   });
 
+  function handleReconnect(socket, room, player) {
+    if (room.cleanupTimer) {
+      clearTimeout(room.cleanupTimer);
+      room.cleanupTimer = null;
+    }
+
+    player.socketId = socket.id;
+    player.isBot = false;
+    socket.join(room.code);
+    socket.roomCode = room.code;
+    socket.playerId = player.id;
+
+    const currentHost = room.players.find(p => p.socketId === room.hostSocketId && !p.isBot);
+    if (!currentHost) {
+      room.players.forEach(p => { p.isHost = false; });
+      player.isHost = true;
+      room.hostSocketId = socket.id;
+    }
+
+    console.log(`[Player Reconnected] ${player.name} (${player.id}) in room ${room.code}`);
+
+    socket.emit('reconnected_to_game', {
+      roomCode: room.code,
+      myPlayerId: player.id,
+      isHost: (room.hostSocketId === socket.id),
+      started: room.started,
+      players: room.players,
+      reconnectToken: player.reconnectToken
+    });
+
+    socket.to(room.code).emit('player_reconnected', {
+      playerId: player.id,
+      playerName: player.name
+    });
+
+    if (room.started && room.hostSocketId && room.hostSocketId !== socket.id) {
+      io.to(room.hostSocketId).emit('request_state_sync', { targetPlayerId: player.id });
+    }
+  }
+
+  socket.on('reconnect_room', (data) => {
+    const rawCode = (data && data.roomCode) || '';
+    const roomCode = rawCode.trim().toUpperCase();
+    const token = data && data.reconnectToken;
+    const room = rooms.get(roomCode);
+
+    if (!room || !token) {
+      return socket.emit('reconnect_failed', { message: 'Session expired or room closed.' });
+    }
+
+    const player = room.players.find(p => p.reconnectToken === token);
+    if (!player) {
+      return socket.emit('reconnect_failed', { message: 'Player session not found in this room.' });
+    }
+
+    handleReconnect(socket, room, player);
+  });
 
   socket.on('join_room', (data) => {
     const rawCode = (data && data.roomCode) || '';
@@ -136,6 +201,13 @@ io.on('connection', (socket) => {
     const room = rooms.get(roomCode);
     if (!room) {
       return socket.emit('room_error', { message: `Room "${roomCode}" does not exist! Please check the code.` });
+    }
+
+    if (data && data.reconnectToken) {
+      const existing = room.players.find(p => p.reconnectToken === data.reconnectToken);
+      if (existing) {
+        return handleReconnect(socket, room, existing);
+      }
     }
 
     if (room.started) {
@@ -153,6 +225,7 @@ io.on('connection', (socket) => {
     }
 
     const colors = getSlotColor(slotId);
+    const reconnectToken = generateReconnectToken();
     const newPlayer = {
       socketId: socket.id,
       id: slotId,
@@ -161,7 +234,8 @@ io.on('connection', (socket) => {
       colorHex: colors.colorHex,
       isHost: false,
       isBot: false,
-      isReady: true
+      isReady: true,
+      reconnectToken
     };
 
     room.players.push(newPlayer);
@@ -174,7 +248,8 @@ io.on('connection', (socket) => {
     socket.emit('room_joined', {
       roomCode: roomCode,
       players: room.players,
-      myPlayerId: slotId
+      myPlayerId: slotId,
+      reconnectToken
     });
 
 
@@ -303,8 +378,16 @@ io.on('connection', (socket) => {
             newHostPlayerId = nextHost.id;
             console.log(`[New Host] ${nextHost.name} (${nextHost.id}) is now the host in room ${roomCode}!`);
           } else {
-            console.log(`[Room Closed] All human players left room: ${roomCode}`);
-            rooms.delete(roomCode);
+            console.log(`[Room Grace] All human players disconnected from ${roomCode}, keeping room 2 minutes for reconnect.`);
+            room.hostSocketId = null;
+            if (room.cleanupTimer) clearTimeout(room.cleanupTimer);
+            room.cleanupTimer = setTimeout(() => {
+              const r = rooms.get(roomCode);
+              if (r && !r.players.some(p => !p.isBot && p.socketId)) {
+                rooms.delete(roomCode);
+                console.log(`[Room Closed] Grace period expired for ${roomCode}`);
+              }
+            }, 120000);
             return;
           }
         }

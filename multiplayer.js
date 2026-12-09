@@ -16,6 +16,8 @@ class SzabolcsMultiplayer {
     this.isMultiplayer = false;
     this.roomPlayers = [];
     this.connected = false;
+    this.reconnectToken = null;
+    this.hasConnectedOnce = false;
 
     this.dom = {};
   }
@@ -25,6 +27,58 @@ class SzabolcsMultiplayer {
     this.bindEvents();
     this.checkUrlForRoomCode();
     this.prewarmServer();
+    this.checkAutoReconnect();
+  }
+
+  saveSession() {
+    if (!this.roomCode || !this.reconnectToken) return;
+    try {
+      localStorage.setItem('usa_conquest_session', JSON.stringify({
+        roomCode: this.roomCode,
+        myPlayerId: this.myPlayerId,
+        reconnectToken: this.reconnectToken,
+        timestamp: Date.now()
+      }));
+    } catch (e) {}
+  }
+
+  getSavedSession() {
+    try {
+      const raw = localStorage.getItem('usa_conquest_session');
+      if (!raw) return null;
+      const data = JSON.parse(raw);
+      if (!data || !data.roomCode || !data.reconnectToken) return null;
+      if (Date.now() - (data.timestamp || 0) > 2 * 60 * 60 * 1000) {
+        localStorage.removeItem('usa_conquest_session');
+        return null;
+      }
+      return data;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  clearSavedSession() {
+    this.reconnectToken = null;
+    try {
+      localStorage.removeItem('usa_conquest_session');
+    } catch (e) {}
+  }
+
+  checkAutoReconnect() {
+    const saved = this.getSavedSession();
+    if (!saved) return;
+    this.roomCode = saved.roomCode;
+    this.myPlayerId = saved.myPlayerId;
+    this.reconnectToken = saved.reconnectToken;
+    this.ensureSocketConnected(() => {
+      if (this.socket && this.roomCode && this.reconnectToken) {
+        this.socket.emit('reconnect_room', {
+          roomCode: this.roomCode,
+          reconnectToken: this.reconnectToken
+        });
+      }
+    });
   }
 
   cacheDom() {
@@ -143,7 +197,9 @@ class SzabolcsMultiplayer {
           () => {
             clearTimeout(slowNotice);
             const pName = this.getPlayerName();
-            this.socket.emit('join_room', { roomCode: code, playerName: pName });
+            const saved = this.getSavedSession();
+            const token = (saved && saved.roomCode === code) ? saved.reconnectToken : null;
+            this.socket.emit('join_room', { roomCode: code, playerName: pName, reconnectToken: token });
           },
           (err) => {
             clearTimeout(slowNotice);
@@ -207,6 +263,7 @@ class SzabolcsMultiplayer {
     
     if (this.dom.btnLeaveLobby) {
       this.dom.btnLeaveLobby.addEventListener('click', () => {
+        this.clearSavedSession();
         if (this.socket) {
           this.socket.disconnect();
           this.socket = null;
@@ -315,8 +372,15 @@ class SzabolcsMultiplayer {
 
   setupSocketListeners() {
     this.socket.on('connect', () => {
-      console.log('[Multiplayer] Socket csatlakozva:', this.socket.id);
+      console.log('[Multiplayer] Socket connected:', this.socket.id);
       this.connected = true;
+      if (this.hasConnectedOnce && this.isMultiplayer && this.roomCode && this.reconnectToken) {
+        this.socket.emit('reconnect_room', {
+          roomCode: this.roomCode,
+          reconnectToken: this.reconnectToken
+        });
+      }
+      this.hasConnectedOnce = true;
     });
 
     
@@ -327,9 +391,11 @@ class SzabolcsMultiplayer {
       }
       this.roomCode = data.roomCode;
       this.myPlayerId = data.myPlayerId;
+      this.reconnectToken = data.reconnectToken || null;
       this.isHost = true;
       this.isMultiplayer = true;
       this.roomPlayers = data.players;
+      this.saveSession();
       this.openLobbyModal();
       this.updateLobbyUI();
       if (window.szabolcsAudio) window.szabolcsAudio.playClick();
@@ -343,9 +409,11 @@ class SzabolcsMultiplayer {
       }
       this.roomCode = data.roomCode;
       this.myPlayerId = data.myPlayerId;
+      this.reconnectToken = data.reconnectToken || null;
       this.isHost = false;
       this.isMultiplayer = true;
       this.roomPlayers = data.players;
+      this.saveSession();
       this.openLobbyModal();
       this.updateLobbyUI();
       if (window.szabolcsAudio) window.szabolcsAudio.playClick();
@@ -393,6 +461,50 @@ class SzabolcsMultiplayer {
         this.showNotification('👑 You are now the new room host!');
       }
       this.game.handlePlayerDisconnect(data.playerId, data.playerName, data.newHostPlayerId);
+    });
+
+    this.socket.on('reconnected_to_game', (data) => {
+      if (this.dom.btnJoinRoom) {
+        this.dom.btnJoinRoom.innerText = 'Join';
+        this.dom.btnJoinRoom.disabled = false;
+      }
+      this.roomCode = data.roomCode;
+      this.myPlayerId = data.myPlayerId;
+      this.isHost = data.isHost;
+      this.isMultiplayer = true;
+      this.roomPlayers = data.players;
+      this.reconnectToken = data.reconnectToken || this.reconnectToken;
+      this.saveSession();
+
+      if (!data.started) {
+        this.openLobbyModal();
+        this.updateLobbyUI();
+        this.showNotification('🔄 Reconnected to lobby!');
+      } else {
+        this.closeLobbyModal();
+        if (this.game.phase === 'SETUP' || !this.game.isOnlineGame) {
+          this.game.startOnlineMultiplayerGame(data.players, data.myPlayerId, data.isHost, true);
+        } else {
+          this.game.isHost = data.isHost;
+          this.showNotification('🔄 Connection restored!');
+        }
+      }
+    });
+
+    this.socket.on('player_reconnected', (data) => {
+      this.game.handlePlayerReconnect(data.playerId, data.playerName);
+    });
+
+    this.socket.on('request_state_sync', () => {
+      if (this.isHost && this.game && typeof this.game.buildStateSnapshot === 'function') {
+        this.sendAction('STATE_SYNC', this.game.buildStateSnapshot());
+      }
+    });
+
+    this.socket.on('reconnect_failed', () => {
+      this.clearSavedSession();
+      this.roomCode = null;
+      this.isMultiplayer = false;
     });
   }
 
