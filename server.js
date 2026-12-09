@@ -312,6 +312,6 @@ io.on('connection', (socket) => {
 });
 
 server.listen(PORT, () => {
-  console.log(`🏰 Szabolcsfoglaló szerver fut a http://localhost:${PORT} címen!`);
+  console.log(`🏰 USA Foglaló szerver fut a http://localhost:${PORT} címen!`);
   console.log(`🌐 Render.com környezetben automatikusan készen áll a 3 fős multiplayer szobák kiszolgálására.`);
 });

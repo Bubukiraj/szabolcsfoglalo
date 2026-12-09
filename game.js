@@ -5,7 +5,7 @@
 
 class SzabolcsGame {
   constructor() {
-    this.mapData = SZABOLCS_MAP_DATA;
+    this.mapData = USA_MAP_DATA;
     this.questions = QUESTIONS_DATABASE;
 
     
@@ -280,101 +280,69 @@ class SzabolcsGame {
     fullBg.setAttribute('rx', '8');
     this.dom.svgMap.appendChild(fullBg);
 
-    
-    
-    
     const decorGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
     decorGroup.setAttribute('class', 'vintage-decorations');
     decorGroup.setAttribute('pointer-events', 'none');
 
-    
     let rhumbLinesHtml = '';
     const angles = [0, 22.5, 45, 67.5, 90, 112.5, 135, 157.5, 180, 202.5, 225, 247.5, 270, 292.5, 315, 337.5];
     angles.forEach(deg => {
       const rad = deg * (Math.PI / 180);
-      const x2 = 105 + Math.cos(rad) * 900;
-      const y2 = 115 + Math.sin(rad) * 900;
-      rhumbLinesHtml += `<line x1="105" y1="115" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#b89358" stroke-width="0.7" opacity="0.22" stroke-dasharray="8,6" />`;
+      const x2 = 88 + Math.cos(rad) * 900;
+      const y2 = 102 + Math.sin(rad) * 900;
+      rhumbLinesHtml += `<line x1="88" y1="102" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#b89358" stroke-width="0.7" opacity="0.22" stroke-dasharray="8,6" />`;
 
       const x3 = 830 + Math.cos(rad) * 700;
-      const y3 = 580 + Math.sin(rad) * 700;
-      rhumbLinesHtml += `<line x1="830" y1="580" x2="${x3.toFixed(1)}" y2="${y3.toFixed(1)}" stroke="#b89358" stroke-width="0.6" opacity="0.18" stroke-dasharray="6,8" />`;
+      const y3 = 560 + Math.sin(rad) * 700;
+      rhumbLinesHtml += `<line x1="830" y1="560" x2="${x3.toFixed(1)}" y2="${y3.toFixed(1)}" stroke="#b89358" stroke-width="0.6" opacity="0.18" stroke-dasharray="6,8" />`;
     });
 
     decorGroup.innerHTML = `
-      <!-- Antik térkép kettős díszkeret -->
-      <rect x="8" y="8" width="934" height="684" fill="none" stroke="#7a552b" stroke-width="2.5" rx="5" />
-      <rect x="13" y="13" width="924" height="674" fill="none" stroke="#c8a84e" stroke-width="1" stroke-dasharray="8,4" opacity="0.6" />
+      <rect x="8" y="8" width="${W - 16}" height="${H - 16}" fill="none" stroke="#7a552b" stroke-width="2.5" rx="5" />
+      <rect x="13" y="13" width="${W - 26}" height="${H - 26}" fill="none" stroke="#c8a84e" stroke-width="1" stroke-dasharray="8,4" opacity="0.6" />
 
-      <!-- Barokk sarokornamentika a 4 sarokban -->
-      <!-- Bal felső -->
       <path d="M 14,35 Q 28,28 35,14 M 14,48 Q 42,42 48,14 M 22,22 L 32,32" stroke="#8b6914" stroke-width="1.5" fill="none" opacity="0.75" />
       <circle cx="28" cy="28" r="3" fill="#8b6914" opacity="0.6" />
-      <!-- Jobb felső -->
-      <path d="M 936,35 Q 922,28 915,14 M 936,48 Q 908,42 902,14 M 928,22 L 918,32" stroke="#8b6914" stroke-width="1.5" fill="none" opacity="0.75" />
-      <circle cx="922" cy="28" r="3" fill="#8b6914" opacity="0.6" />
-      <!-- Bal alsó -->
-      <path d="M 14,665 Q 28,672 35,686 M 14,652 Q 42,658 48,686 M 22,678 L 32,668" stroke="#8b6914" stroke-width="1.5" fill="none" opacity="0.75" />
-      <circle cx="28" cy="672" r="3" fill="#8b6914" opacity="0.6" />
-      <!-- Jobb alsó -->
-      <path d="M 936,665 Q 922,672 915,686 M 936,652 Q 908,658 902,686 M 928,678 L 918,668" stroke="#8b6914" stroke-width="1.5" fill="none" opacity="0.75" />
-      <circle cx="922" cy="672" r="3" fill="#8b6914" opacity="0.6" />
+      <path d="M ${W - 14},35 Q ${W - 28},28 ${W - 35},14 M ${W - 14},48 Q ${W - 42},42 ${W - 48},14 M ${W - 22},22 L ${W - 32},32" stroke="#8b6914" stroke-width="1.5" fill="none" opacity="0.75" />
+      <circle cx="${W - 28}" cy="28" r="3" fill="#8b6914" opacity="0.6" />
+      <path d="M 14,${H - 35} Q 28,${H - 28} 35,${H - 14} M 14,${H - 48} Q 42,${H - 42} 48,${H - 14} M 22,${H - 22} L 32,${H - 32}" stroke="#8b6914" stroke-width="1.5" fill="none" opacity="0.75" />
+      <circle cx="28" cy="${H - 28}" r="3" fill="#8b6914" opacity="0.6" />
+      <path d="M ${W - 14},${H - 35} Q ${W - 28},${H - 28} ${W - 35},${H - 14} M ${W - 14},${H - 48} Q ${W - 42},${H - 42} ${W - 48},${H - 14} M ${W - 22},${H - 22} L ${W - 32},${H - 32}" stroke="#8b6914" stroke-width="1.5" fill="none" opacity="0.75" />
+      <circle cx="${W - 28}" cy="${H - 28}" r="3" fill="#8b6914" opacity="0.6" />
 
-      <!-- Koncentrikus navigációs körök -->
-      <circle cx="105" cy="115" r="90" fill="none" stroke="#b89358" stroke-width="0.8" stroke-dasharray="3,5" opacity="0.25" />
-      <circle cx="105" cy="115" r="180" fill="none" stroke="#b89358" stroke-width="0.6" stroke-dasharray="4,6" opacity="0.18" />
-      <circle cx="830" cy="580" r="110" fill="none" stroke="#b89358" stroke-width="0.8" stroke-dasharray="3,5" opacity="0.22" />
+      <circle cx="88" cy="102" r="85" fill="none" stroke="#b89358" stroke-width="0.8" stroke-dasharray="3,5" opacity="0.25" />
+      <circle cx="88" cy="102" r="170" fill="none" stroke="#b89358" stroke-width="0.6" stroke-dasharray="4,6" opacity="0.18" />
+      <circle cx="830" cy="560" r="110" fill="none" stroke="#b89358" stroke-width="0.8" stroke-dasharray="3,5" opacity="0.22" />
 
-      <!-- Sugaras navigációs vonalak -->
       ${rhumbLinesHtml}
 
-      <!-- Történelmi szomszédos tájegységek antik vízjelei a háttérben -->
-      <text x="780" y="85" class="vintage-region-watermark" transform="rotate(-6 780 85)">• UNG ÉS BEREG VÁRMEGYE •</text>
-      <text x="145" y="275" class="vintage-region-watermark" transform="rotate(-18 145 275)">• ZEMPLÉN VÁRMEGYE •</text>
-      <text x="95" y="495" class="vintage-region-watermark" transform="rotate(28 95 495)">• HAJDÚ KERÜLET •</text>
-      <text x="825" y="635" class="vintage-region-watermark" transform="rotate(-10 825 635)">• SZATMÁR VÁRMEGYE •</text>
-      <text x="880" y="230" class="vintage-region-watermark" transform="rotate(50 880 230)">KÁRPÁTALJA</text>
+      <text x="510" y="38" class="vintage-region-watermark">• KANADA •</text>
+      <text x="415" y="615" class="vintage-region-watermark" transform="rotate(8 415 615)">• MEXIKÓ •</text>
+      <text x="86" y="310" class="vintage-region-watermark" transform="rotate(-75 86 310)">• CSENDES-ÓCEÁN •</text>
+      <text x="895" y="340" class="vintage-region-watermark" transform="rotate(-70 895 340)">• ATLANTI-ÓCEÁN •</text>
+      <text x="645" y="592" class="vintage-region-watermark">MEXIKÓI-ÖBÖL</text>
 
-      <!-- Antik vitorlás sószállító hajó a Tisza felső kanyarulatánál -->
-      <g class="tisza-ship" opacity="0.5" transform="translate(262, 235) scale(0.9)">
-        <path d="M -16,5 Q 0,11 16,5 L 12,10 Q 0,14 -12,10 Z" fill="#4a3524" stroke="#2c1810" stroke-width="1.2" />
-        <line x1="0" y1="5" x2="0" y2="-17" stroke="#2c1810" stroke-width="1.6" />
-        <path d="M 0,-15 Q 10,-8 0,-2 Z" fill="#ffffff" stroke="#8b6914" stroke-width="1" />
-        <path d="M 0,-15 Q -8,-9 0,-3 Z" fill="#f5e8cc" stroke="#8b6914" stroke-width="0.8" />
-        <text x="0" y="22" class="vintage-ship-label">A szőke Tisza</text>
-      </g>
-
-      <!-- Díszes antik térkép címertábla és lépték (Cartouche) a bal alsó sarokban -->
-      <g class="map-cartouche" transform="translate(30, 580)" filter="url(#cartouche-shadow)">
-        <rect x="0" y="0" width="205" height="92" rx="6" fill="#fdf7ea" stroke="#7a552b" stroke-width="2" />
-        <rect x="4" y="4" width="197" height="84" rx="4" fill="none" stroke="#c8a84e" stroke-width="1" />
-        
-        <!-- Korona és kardok miniatűr motívum -->
-        <text x="102" y="19" font-family="'Cinzel', serif" font-size="12" text-anchor="middle" fill="#8b6914">⚔ 👑 ⚔</text>
-        <text x="102" y="34" class="cartouche-title">SZABOLCSI HADITÉRKÉP</text>
-        <text x="102" y="46" class="cartouche-subtitle">Királyi Műveltségi Hadjárat • Anno Domini</text>
-        
-        <line x1="25" y1="52" x2="180" y2="52" stroke="#c8a84e" stroke-width="0.8" />
-        
-        <!-- Grafikus lépték (Scale bar) -->
-        <g transform="translate(28, 58)">
+      <g class="map-cartouche" transform="translate(730, 578)" filter="url(#cartouche-shadow)">
+        <rect x="0" y="0" width="205" height="84" rx="6" fill="#fdf7ea" stroke="#7a552b" stroke-width="2" />
+        <rect x="4" y="4" width="197" height="76" rx="4" fill="none" stroke="#c8a84e" stroke-width="1" />
+        <text x="102" y="18" font-family="'Cinzel', serif" font-size="11" text-anchor="middle" fill="#8b6914">⚔ ★ ⚔</text>
+        <text x="102" y="32" class="cartouche-title">USA HADITÉRKÉP</text>
+        <text x="102" y="44" class="cartouche-subtitle">50 Állam Hódítása • Anno Domini</text>
+        <line x1="25" y1="49" x2="180" y2="49" stroke="#c8a84e" stroke-width="0.8" />
+        <g transform="translate(28, 54)">
           <rect x="0" y="0" width="37" height="5" fill="#2c1810" stroke="#7a552b" stroke-width="0.8" />
           <rect x="37" y="0" width="37" height="5" fill="#c8a84e" stroke="#7a552b" stroke-width="0.8" />
           <rect x="74" y="0" width="37" height="5" fill="#2c1810" stroke="#7a552b" stroke-width="0.8" />
           <rect x="111" y="0" width="37" height="5" fill="#c8a84e" stroke="#7a552b" stroke-width="0.8" />
-          
-          <text x="0" y="15" class="scale-text">0</text>
-          <text x="74" y="15" class="scale-text">15</text>
-          <text x="148" y="15" class="scale-text">30 km</text>
-          <text x="74" y="24" class="scale-label">Magyar mérföld lépték</text>
+          <text x="0" y="14" class="scale-text">0</text>
+          <text x="74" y="14" class="scale-text">500</text>
+          <text x="148" y="14" class="scale-text">1000 km</text>
+          <text x="74" y="23" class="scale-label">Amerikai mérföld lépték</text>
         </g>
       </g>
     `;
     this.dom.svgMap.appendChild(decorGroup);
 
-    
-    
-    
     const bgGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
     bgGroup.innerHTML = `
       <path class="county-shadow" d="${this.mapData.border_path}" transform="translate(4, 6)" />
@@ -382,97 +350,89 @@ class SzabolcsGame {
     `;
     this.dom.svgMap.appendChild(bgGroup);
 
-    
     const cellsGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-    cellsGroup.setAttribute('clip-path', 'url(#szabolcs-clip)');
 
     this.mapData.cities.forEach(c => {
-      const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
-      const ptsStr = c.voronoi_points.map(p => `${p[0]},${p[1]}`).join(' ');
-      poly.setAttribute('points', ptsStr);
-      poly.setAttribute('class', 'territory-cell neutral');
-      poly.setAttribute('id', `poly-${c.id}`);
-      poly.setAttribute('data-id', c.id);
+      let shape;
+      if (c.path) {
+        shape = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        shape.setAttribute('d', c.path);
+      } else {
+        shape = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+        shape.setAttribute('points', c.voronoi_points.map(p => `${p[0]},${p[1]}`).join(' '));
+      }
+      shape.setAttribute('class', 'territory-cell neutral');
+      shape.setAttribute('id', `poly-${c.id}`);
+      shape.setAttribute('data-id', c.id);
 
-      poly.addEventListener('mouseenter', () => this.onTerritoryHover(c));
-      poly.addEventListener('click', () => this.onTerritoryClick(c));
+      shape.addEventListener('mouseenter', () => this.onTerritoryHover(c));
+      shape.addEventListener('click', () => this.onTerritoryClick(c));
 
-      cellsGroup.appendChild(poly);
+      cellsGroup.appendChild(shape);
     });
     this.dom.svgMap.appendChild(cellsGroup);
 
-    
     const borderOutline = document.createElementNS('http://www.w3.org/2000/svg', 'path');
     borderOutline.setAttribute('d', this.mapData.border_path);
     borderOutline.setAttribute('fill', 'none');
     borderOutline.setAttribute('stroke', '#8b6914');
-    borderOutline.setAttribute('stroke-width', '2.8');
+    borderOutline.setAttribute('stroke-width', '2.2');
     borderOutline.setAttribute('pointer-events', 'none');
     this.dom.svgMap.appendChild(borderOutline);
 
-    
-    const riverGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-    riverGroup.setAttribute('clip-path', 'url(#szabolcs-clip)');
-    riverGroup.setAttribute('class', 'rivers-layer');
-    riverGroup.setAttribute('pointer-events', 'none');
+    const seaRoutesGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    seaRoutesGroup.setAttribute('class', 'sea-routes-layer');
+    seaRoutesGroup.setAttribute('pointer-events', 'none');
+    const ak = this.mapData.cities.find(c => c.id === 'ak');
+    const wa = this.mapData.cities.find(c => c.id === 'wa');
+    const hi = this.mapData.cities.find(c => c.id === 'hi');
+    const ca = this.mapData.cities.find(c => c.id === 'ca');
+    if (ak && wa && hi && ca) {
+      seaRoutesGroup.innerHTML = `
+        <path d="M ${ak.x},${ak.y} Q 130,300 ${wa.x},${wa.y}" fill="none" stroke="#3b78a8" stroke-width="1.4" stroke-dasharray="5,5" opacity="0.55" />
+        <path d="M ${hi.x},${hi.y} Q 250,480 ${ca.x},${ca.y}" fill="none" stroke="#3b78a8" stroke-width="1.4" stroke-dasharray="5,5" opacity="0.55" />
+      `;
+    }
+    this.dom.svgMap.appendChild(seaRoutesGroup);
 
-    const tiszaPath = "M 890,310 Q 840,270 780,295 T 710,285 T 650,290 T 580,220 T 540,85 T 460,160 T 340,240 T 240,265 T 170,315 T 150,380 T 130,420";
-    const szamosPath = "M 810,510 Q 770,460 740,420 T 680,360 T 650,290";
-    const krasznaPath = "M 690,470 Q 670,430 655,360 T 650,290";
-
-    riverGroup.innerHTML = `
-      <path d="${tiszaPath}" class="river-glow" />
-      <path d="${tiszaPath}" class="river-main" />
-      <path d="${szamosPath}" class="river-glow" />
-      <path d="${szamosPath}" class="river-main" />
-      <path d="${krasznaPath}" class="river-glow" />
-      <path d="${krasznaPath}" class="river-main" />
-      <text x="210" y="275" class="river-label" transform="rotate(-15 210 275)">TISZA</text>
-      <text x="735" y="405" class="river-label" transform="rotate(-40 735 405)">SZAMOS</text>
-    `;
-    this.dom.svgMap.appendChild(riverGroup);
-
-    
     const compassGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
     compassGroup.setAttribute('class', 'compass-rose');
-    compassGroup.setAttribute('transform', 'translate(105, 115)');
+    compassGroup.setAttribute('transform', 'translate(88, 102)');
     compassGroup.setAttribute('pointer-events', 'none');
     compassGroup.innerHTML = `
-      <circle r="42" fill="none" stroke="#8b6914" stroke-width="1.4" stroke-dasharray="2,3" opacity="0.6" />
-      <circle r="35" fill="rgba(255,248,235,0.88)" stroke="#c8a84e" stroke-width="2" />
-      <circle r="27" fill="none" stroke="#8b6914" stroke-width="0.9" opacity="0.5" />
-      <polygon points="0,-34 4,-9 0,0" fill="#c8a84e" />
-      <polygon points="0,-34 -4,-9 0,0" fill="#5a3e2b" />
-      <polygon points="0,34 4,9 0,0" fill="#5a3e2b" />
-      <polygon points="0,34 -4,9 0,0" fill="#c8a84e" />
-      <polygon points="34,0 9,4 0,0" fill="#c8a84e" />
-      <polygon points="34,0 9,-4 0,0" fill="#5a3e2b" />
-      <polygon points="-34,0 -9,4 0,0" fill="#5a3e2b" />
-      <polygon points="-34,0 -9,-4 0,0" fill="#c8a84e" />
-      <polygon points="22,-22 7,-2 0,0" fill="#c8a84e" opacity="0.85" />
-      <polygon points="22,-22 2,-7 0,0" fill="#5a3e2b" opacity="0.85" />
-      <polygon points="-22,-22 -2,-7 0,0" fill="#c8a84e" opacity="0.85" />
-      <polygon points="-22,-22 -7,-2 0,0" fill="#5a3e2b" opacity="0.85" />
-      <polygon points="22,22 2,7 0,0" fill="#c8a84e" opacity="0.85" />
-      <polygon points="22,22 7,2 0,0" fill="#5a3e2b" opacity="0.85" />
-      <polygon points="-22,22 -7,2 0,0" fill="#c8a84e" opacity="0.85" />
-      <polygon points="-22,22 -2,7 0,0" fill="#5a3e2b" opacity="0.85" />
-      <circle r="3.5" fill="#2c1810" stroke="#ffd700" stroke-width="1.2" />
-      <text x="0" y="-39" class="compass-label compass-north">É</text>
-      <text x="42" y="4.5" class="compass-label">K</text>
-      <text x="0" y="49" class="compass-label">D</text>
-      <text x="-43" y="4.5" class="compass-label">NY</text>
-      <text x="0" y="68" font-family="'Cinzel', serif" font-size="10.5" font-weight="900" fill="#2c1810" text-anchor="middle" letter-spacing="1.5">SZABOLCS</text>
-      <text x="0" y="80" font-family="'Lora', serif" font-style="italic" font-size="9" font-weight="700" fill="#8b6914" text-anchor="middle">Vármegye</text>
+      <circle r="38" fill="none" stroke="#8b6914" stroke-width="1.4" stroke-dasharray="2,3" opacity="0.6" />
+      <circle r="32" fill="rgba(255,248,235,0.88)" stroke="#c8a84e" stroke-width="2" />
+      <circle r="24" fill="none" stroke="#8b6914" stroke-width="0.9" opacity="0.5" />
+      <polygon points="0,-31 3.5,-8 0,0" fill="#c8a84e" />
+      <polygon points="0,-31 -3.5,-8 0,0" fill="#5a3e2b" />
+      <polygon points="0,31 3.5,8 0,0" fill="#5a3e2b" />
+      <polygon points="0,31 -3.5,8 0,0" fill="#c8a84e" />
+      <polygon points="31,0 8,3.5 0,0" fill="#c8a84e" />
+      <polygon points="31,0 8,-3.5 0,0" fill="#5a3e2b" />
+      <polygon points="-31,0 -8,3.5 0,0" fill="#5a3e2b" />
+      <polygon points="-31,0 -8,-3.5 0,0" fill="#c8a84e" />
+      <polygon points="20,-20 6,-2 0,0" fill="#c8a84e" opacity="0.85" />
+      <polygon points="20,-20 2,-6 0,0" fill="#5a3e2b" opacity="0.85" />
+      <polygon points="-20,-20 -2,-6 0,0" fill="#c8a84e" opacity="0.85" />
+      <polygon points="-20,-20 -6,-2 0,0" fill="#5a3e2b" opacity="0.85" />
+      <polygon points="20,20 2,6 0,0" fill="#c8a84e" opacity="0.85" />
+      <polygon points="20,20 6,2 0,0" fill="#5a3e2b" opacity="0.85" />
+      <polygon points="-20,20 -6,2 0,0" fill="#c8a84e" opacity="0.85" />
+      <polygon points="-20,20 -2,6 0,0" fill="#5a3e2b" opacity="0.85" />
+      <circle r="3.2" fill="#2c1810" stroke="#ffd700" stroke-width="1.2" />
+      <text x="0" y="-36" class="compass-label compass-north">É</text>
+      <text x="38" y="4" class="compass-label">K</text>
+      <text x="0" y="45" class="compass-label">D</text>
+      <text x="-39" y="4" class="compass-label">NY</text>
+      <text x="0" y="62" font-family="'Cinzel', serif" font-size="11" font-weight="900" fill="#2c1810" text-anchor="middle" letter-spacing="1.5">U.S.A.</text>
+      <text x="0" y="74" font-family="'Lora', serif" font-style="italic" font-size="8.5" font-weight="700" fill="#8b6914" text-anchor="middle">50 Állam</text>
     `;
     this.dom.svgMap.appendChild(compassGroup);
 
-    
     const battleLayer = document.createElementNS('http://www.w3.org/2000/svg', 'g');
     battleLayer.setAttribute('id', 'battle-layer');
     this.dom.svgMap.appendChild(battleLayer);
 
-    
     const nodesGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
     nodesGroup.setAttribute('class', 'city-nodes-group');
 
@@ -486,21 +446,21 @@ class SzabolcsGame {
       castleG.setAttribute('class', 'castle-badge');
       castleG.style.display = 'none';
 
-      const labelWidth = Math.max(76, c.name.length * 9.2);
+      const displayLabel = c.abbr || c.name;
+      const labelWidth = c.abbr ? 24 : Math.max(76, c.name.length * 9.2);
 
       g.innerHTML = `
-        <circle cx="${c.x}" cy="${c.y}" r="6.5" class="city-point-outer" />
-        <circle cx="${c.x}" cy="${c.y}" r="3.8" class="city-point-inner" />
-        <circle cx="${c.x}" cy="${c.y}" r="1.2" fill="#ffffff" />
+        <circle cx="${c.x}" cy="${c.y}" r="3.4" class="city-point-outer" />
+        <circle cx="${c.x}" cy="${c.y}" r="2.0" class="city-point-inner" />
 
-        <g class="city-label-wrap" transform="translate(${c.x}, ${c.y + 16})">
-          <rect x="${-labelWidth / 2}" y="-11" width="${labelWidth}" height="17" rx="4" class="city-name-bg" />
-          <text class="city-label" x="0" y="2.5">${c.name}</text>
+        <g class="city-label-wrap" transform="translate(${c.x}, ${c.y + 10})">
+          <rect x="${-labelWidth / 2}" y="-7" width="${labelWidth}" height="12" rx="3" class="city-name-bg" />
+          <text class="city-label" x="0" y="2.2">${displayLabel}</text>
         </g>
 
-        <g class="city-badge-wrap" transform="translate(${c.x}, ${c.y + 30})">
-          <rect x="-24" y="-8" width="48" height="15" rx="4" class="city-points-rect" />
-          <text class="city-points-badge" x="0" y="3.2">${c.points} pt</text>
+        <g class="city-badge-wrap" transform="translate(${c.x}, ${c.y + 21})">
+          <rect x="-15" y="-6" width="30" height="10" rx="2.5" class="city-points-rect" />
+          <text class="city-points-badge" x="0" y="1.8">${c.points}</text>
         </g>
       `;
       g.appendChild(castleG);
@@ -757,7 +717,7 @@ class SzabolcsGame {
       if (botTag) botTag.style.display = p.isBot ? 'inline-block' : 'none';
       card.querySelector('.castle-towers').innerText = '🏰 🏰 🏰';
       card.querySelector('.score').innerText = '0';
-      card.querySelector('.sub-stat').innerText = '0 város';
+      card.querySelector('.sub-stat').innerText = '0 állam';
       card.style.opacity = '1';
     });
 
@@ -770,7 +730,7 @@ class SzabolcsGame {
     });
 
     this.dom.logArea.innerHTML = '';
-    this.logEvent('Új hadjárat indult Szabolcs-Szatmár-Bereg vármegyében!', 'gold');
+    this.logEvent('Új hadjárat indult az Amerikai Egyesült Államokban!', 'gold');
     this.closeModal();
 
     this.startBaseSelectionPhase();
@@ -804,8 +764,8 @@ class SzabolcsGame {
     if (this.isOnlineGame) {
       if (player.id === this.myPlayerId) {
         this.actionLocked = false;
-        this.updateTurnBanner(`🚩 A TE KÖRÖD: Válassz bázisvárost a térképen!`, '1. Fázis');
-        this.setInstruction(`Kattints egy szabad szabolcsi városra a bázisod felépítéséhez!`);
+        this.updateTurnBanner(`🚩 A TE KÖRÖD: Válassz bázisállamot a térképen!`, '1. Fázis');
+        this.setInstruction(`Kattints egy szabad amerikai államra a bázisod felépítéséhez!`);
         this.markAvailableBaseCities();
       } else {
         this.actionLocked = true;
@@ -876,7 +836,7 @@ class SzabolcsGame {
   }
 
   botPickBase(bot) {
-    const preferred = ['kisvarda', 'mateszalka', 'vasarosnameny', 'nyirbator', 'fehergyarmat', 'zahony', 'tiszavasvari'];
+    const preferred = ['tx', 'ca', 'ny', 'fl', 'il', 'pa', 'oh', 'ga'];
     const freePreferred = preferred.filter(id => !this.territoryOwners[id]);
 
     let chosenId = freePreferred.length > 0
@@ -926,17 +886,17 @@ class SzabolcsGame {
     const freeCities = this.mapData.cities.filter(c => !this.territoryOwners[c.id]);
 
     if (freeCities.length === 0) {
-      this.updateTurnBanner('🏰 Minden város gazdára talált! Kezdődik a csaták kora!', '3. Fázis');
-      this.logEvent('Minden szabolcsi város gazdára talált! Kezdődik a csaták kora!', 'gold');
+      this.updateTurnBanner('🏰 Minden állam gazdára talált! Kezdődik a csaták kora!', '3. Fázis');
+      this.logEvent('Minden amerikai állam gazdára talált! Kezdődik a csaták kora!', 'gold');
       sounds.playBattleHorn();
       const t = setTimeout(() => this.startBattlePhase(), 1600);
       this.animTimeouts.push(t);
       return;
     }
 
-    this.dom.roundText.innerText = `${this.currentRound}. Területszerző kör (${freeCities.length} szabad város)`;
-    this.updateTurnBanner(`🚩 ${this.currentRound}. Honfoglaló kvízkör (${freeCities.length} szabad város maradt)`, 'Honfoglalás');
-    this.setInstruction('Készülj fel a kérdésre! A legjobb válaszadó szabad várost foglalhat!');
+    this.dom.roundText.innerText = `${this.currentRound}. Területszerző kör (${freeCities.length} szabad állam)`;
+    this.updateTurnBanner(`🚩 ${this.currentRound}. Honfoglaló kvízkör (${freeCities.length} szabad állam maradt)`, 'Honfoglalás');
+    this.setInstruction('Készülj fel a kérdésre! A legjobb válaszadó szabad államot foglalhat!');
 
     const t = setTimeout(() => {
       this.showBriefingModal('EXPANSION');
@@ -1184,7 +1144,7 @@ class SzabolcsGame {
       this.dom.briefingStakes.innerHTML = `Tét: <strong>${this.battleTargetCity.points} pont</strong> és ${this.battleTargetCity.name} birtoklása!${baseNote}`;
     } else {
       this.dom.briefingBadge.innerText = '🚩 HONFOGLALÓ KVÍZKÖR';
-      this.dom.briefingTitle.innerText = 'Küzdelem a szabad szabolcsi városokért!';
+      this.dom.briefingTitle.innerText = 'Küzdelem a szabad amerikai államokért!';
 
       this.dom.briefingAttackerAvatar.innerText = '⚔️';
       this.dom.briefingAttackerAvatar.style.background = '#d4af37';
@@ -1229,7 +1189,7 @@ class SzabolcsGame {
   initQuestionDecks() {
     let recentQuestions = [];
     try {
-      const stored = localStorage.getItem('szabolcs_recent_questions');
+      const stored = localStorage.getItem('usa_recent_questions');
       if (stored) recentQuestions = JSON.parse(stored);
     } catch (e) {
       recentQuestions = [];
@@ -1312,11 +1272,11 @@ class SzabolcsGame {
     
     try {
       let recent = [];
-      const stored = localStorage.getItem('szabolcs_recent_questions');
+      const stored = localStorage.getItem('usa_recent_questions');
       if (stored) recent = JSON.parse(stored);
       recent.push(question.q);
       if (recent.length > 100) recent = recent.slice(-100);
-      localStorage.setItem('szabolcs_recent_questions', JSON.stringify(recent));
+      localStorage.setItem('usa_recent_questions', JSON.stringify(recent));
     } catch (e) {}
 
     return { question, isGuess };
@@ -2216,7 +2176,7 @@ class SzabolcsGame {
       const card = this.dom.pCards[idx];
       const count = Object.values(this.territoryOwners).filter(id => id === p.id).length;
       card.querySelector('.score').innerText = p.score;
-      card.querySelector('.sub-stat').innerText = `${count} város`;
+      card.querySelector('.sub-stat').innerText = `${count} állam`;
 
       const towersStr = p.alive
         ? Array(p.towers).fill('🏰').join(' ')
@@ -2252,9 +2212,9 @@ class SzabolcsGame {
 
     const winner = ranking[0];
     this.updateTurnBanner(`🏆 A hadjárat véget ért! Győztes: ${winner.name}`, 'Győzelem');
-    this.logEvent(`🏆 A Szabolcsfoglaló győztese: ${winner.name} (${winner.score} ponttal)!`, 'gold');
+    this.logEvent(`🏆 Az USA Foglaló győztese: ${winner.name} (${winner.score} ponttal)!`, 'gold');
 
-    document.getElementById('winner-announcement').innerText = `🏆 ${winner.name} uralja Szabolcs-Szatmár-Bereg vármegyét!`;
+    document.getElementById('winner-announcement').innerText = `🏆 ${winner.name} uralja az Amerikai Egyesült Államokat!`;
 
     const podiumSlots = [
       document.getElementById('podium-p1'),
@@ -2266,7 +2226,7 @@ class SzabolcsGame {
       const count = Object.values(this.territoryOwners).filter(id => id === p.id).length;
       podiumSlots[idx].querySelector('.podium-player').innerHTML = `
         <strong style="color:${p.colorHex}">${p.name}</strong><br>
-        <span style="font-size:11px;color:#ccc">${p.score} pt (${count} város)</span>
+        <span style="font-size:11px;color:#ccc">${p.score} pt (${count} állam)</span>
       `;
     });
 
@@ -2323,7 +2283,7 @@ class SzabolcsGame {
       if (botTag) botTag.style.display = p.isBot ? 'inline-block' : 'none';
       card.querySelector('.castle-towers').innerText = '🏰 🏰 🏰';
       card.querySelector('.score').innerText = '0';
-      card.querySelector('.sub-stat').innerText = '0 város';
+      card.querySelector('.sub-stat').innerText = '0 állam';
       card.style.opacity = '1';
     });
 

@@ -1,7 +1,7 @@
 {
   "name": "szabolcsfoglalo",
   "version": "1.0.0",
-  "description": "Szabolcsfoglaló - 3 fős online Honfoglaló stílusú stratégiai és műveltségi kvízjáték",
+  "description": "USA Foglaló - 3 fős online Honfoglaló stílusú stratégiai és műveltségi kvízjáték",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"

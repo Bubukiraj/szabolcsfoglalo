@@ -564,11 +564,11 @@ svg#szabolcs-map {
 
 .city-label {
   font-family: 'Cinzel', serif;
-  font-size: 13px;
+  font-size: 9px;
   font-weight: 900;
   fill: #140b07;
   text-anchor: middle;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.4px;
   pointer-events: none;
 }
 
@@ -590,11 +590,11 @@ svg#szabolcs-map {
 
 .city-points-badge {
   font-family: 'Cinzel', serif;
-  font-size: 9.5px;
+  font-size: 7.8px;
   font-weight: 900;
   fill: var(--gold-bright);
   text-anchor: middle;
-  letter-spacing: 0.6px;
+  letter-spacing: 0.3px;
   pointer-events: none;
 }
 
