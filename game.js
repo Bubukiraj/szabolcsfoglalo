@@ -137,7 +137,61 @@ class SzabolcsGame {
   }
 
   bindEvents() {
-    
+    const btnFullscreen = document.getElementById('btn-fullscreen');
+    const toggleFullscreen = async () => {
+      const docEl = document.documentElement;
+      const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+      try {
+        if (!isFs) {
+          if (docEl.requestFullscreen) {
+            await docEl.requestFullscreen();
+          } else if (docEl.webkitRequestFullscreen) {
+            await docEl.webkitRequestFullscreen();
+          }
+          if (screen.orientation && screen.orientation.lock) {
+            screen.orientation.lock('landscape').catch(() => {});
+          }
+        } else {
+          if (document.exitFullscreen) {
+            await document.exitFullscreen();
+          } else if (document.webkitExitFullscreen) {
+            await document.webkitExitFullscreen();
+          }
+        }
+      } catch (e) {
+        if (this.multiplayer) {
+          this.multiplayer.showNotification('Rotate your phone to landscape for fullscreen view!');
+        }
+      }
+    };
+
+    const updateFsLabel = () => {
+      if (!btnFullscreen) return;
+      const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+      btnFullscreen.innerHTML = isFs ? '✕ Exit' : '⛶ Fullscreen';
+    };
+
+    if (btnFullscreen) {
+      btnFullscreen.addEventListener('click', toggleFullscreen);
+      document.addEventListener('fullscreenchange', updateFsLabel);
+      document.addEventListener('webkitfullscreenchange', updateFsLabel);
+    }
+
+    const rotateOverlay = document.getElementById('rotate-overlay');
+    const btnRotateFs = document.getElementById('btn-rotate-fullscreen');
+    const btnRotateDismiss = document.getElementById('btn-rotate-dismiss');
+    if (btnRotateFs) {
+      btnRotateFs.addEventListener('click', () => {
+        if (rotateOverlay) rotateOverlay.classList.add('dismissed');
+        toggleFullscreen();
+      });
+    }
+    if (btnRotateDismiss) {
+      btnRotateDismiss.addEventListener('click', () => {
+        if (rotateOverlay) rotateOverlay.classList.add('dismissed');
+      });
+    }
+
     document.getElementById('btn-mute').addEventListener('click', (e) => {
       const isMuted = sounds.toggleMute();
       e.currentTarget.innerHTML = isMuted ? '🔇 Muted' : '🔊 Sound';

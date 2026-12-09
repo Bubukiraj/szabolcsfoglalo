@@ -3,9 +3,11 @@
 
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
   <title>USA Conquest — Strategy Quiz Game</title>
-  <link rel="stylesheet" href="style.css?v=4.4">
+  <link rel="stylesheet" href="style.css?v=4.5">
 </head>
 
 <body>
@@ -30,6 +32,7 @@
       </div>
 
       <div class="header-controls">
+        <button id="btn-fullscreen" class="btn-icon" title="Toggle Fullscreen">⛶ Fullscreen</button>
         <button id="btn-mute" class="btn-icon">🔊 Sound</button>
         <button id="btn-restart" class="btn-icon">↻ New Game</button>
       </div>
@@ -389,12 +392,24 @@
 
   </div>
 
-  <script src="socket.io.min.js?v=4.4"></script>
-  <script src="audio.js?v=4.4"></script>
-  <script src="map-data.js?v=4.4"></script>
-  <script src="questions.js?v=4.4"></script>
-  <script src="multiplayer.js?v=4.4"></script>
-  <script src="game.js?v=4.4"></script>
+  <div id="rotate-overlay" class="rotate-overlay">
+    <div class="rotate-card">
+      <div class="rotate-icon">📱↻</div>
+      <h2>Rotate to Landscape</h2>
+      <p>USA Conquest is designed for landscape mobile play for full map visibility.</p>
+      <div class="rotate-actions">
+        <button id="btn-rotate-fullscreen" class="btn-primary">⛶ Fullscreen Landscape</button>
+        <button id="btn-rotate-dismiss" class="btn-secondary">Continue Anyway</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="socket.io.min.js?v=4.5"></script>
+  <script src="audio.js?v=4.5"></script>
+  <script src="map-data.js?v=4.5"></script>
+  <script src="questions.js?v=4.5"></script>
+  <script src="multiplayer.js?v=4.5"></script>
+  <script src="game.js?v=4.5"></script>
 </body>
 
 </html>
