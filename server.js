@@ -45,7 +45,9 @@ const rooms = new Map();
 
 const HISTORICAL_BOTS = [
   { name: 'Mc Isti', color: 'p2', colorHex: '#2ecc71' },
-  { name: 'Subi Roli', color: 'p3', colorHex: '#3498db' }
+  { name: 'Subi Roli', color: 'p3', colorHex: '#3498db' },
+  { name: 'QA Ninja', color: 'p4', colorHex: '#f39c12' },
+  { name: 'Bug Hunter', color: 'p5', colorHex: '#9b59b6' }
 ];
 
 function generateRoomCode() {
@@ -63,24 +65,30 @@ function generateRoomCode() {
 
 function getPlayerSlot(existingPlayers) {
   const taken = existingPlayers.map(p => p.id);
-  if (!taken.includes('p1')) return 'p1';
-  if (!taken.includes('p2')) return 'p2';
-  if (!taken.includes('p3')) return 'p3';
+  for (const id of ['p1', 'p2', 'p3', 'p4', 'p5']) {
+    if (!taken.includes(id)) return id;
+  }
   return null;
 }
 
 function getSlotColor(slotId) {
   if (slotId === 'p1') return { color: 'p1', colorHex: '#e74c3c' };
   if (slotId === 'p2') return { color: 'p2', colorHex: '#2ecc71' };
-  return { color: 'p3', colorHex: '#3498db' };
+  if (slotId === 'p3') return { color: 'p3', colorHex: '#3498db' };
+  if (slotId === 'p4') return { color: 'p4', colorHex: '#f39c12' };
+  return { color: 'p5', colorHex: '#9b59b6' };
+}
+
+function getNextBotTemplate(existingPlayers) {
+  const usedNames = new Set(existingPlayers.map(p => p.name));
+  return HISTORICAL_BOTS.find(b => !usedNames.has(b.name)) || HISTORICAL_BOTS[existingPlayers.length % HISTORICAL_BOTS.length];
 }
 
 io.on('connection', (socket) => {
-  console.log(`[Socket] Új kapcsolat: ${socket.id}`);
-
+  console.log(`[Socket] New connection: ${socket.id}`);
 
   socket.on('create_room', (data) => {
-    const playerName = (data && data.playerName && data.playerName.trim()) || 'Vezér 1';
+    const playerName = (data && data.playerName && data.playerName.trim()) || 'Player 1';
     let roomCode = generateRoomCode();
     while (rooms.has(roomCode)) {
       roomCode = generateRoomCode();
@@ -110,7 +118,7 @@ io.on('connection', (socket) => {
     socket.roomCode = roomCode;
     socket.playerId = 'p1';
 
-    console.log(`[Szoba Létrehozva] Kód: ${roomCode}, Gazda: ${playerName} (${socket.id})`);
+    console.log(`[Room Created] Code: ${roomCode}, Host: ${playerName} (${socket.id})`);
 
     socket.emit('room_created', {
       roomCode: roomCode,
@@ -123,25 +131,25 @@ io.on('connection', (socket) => {
   socket.on('join_room', (data) => {
     const rawCode = (data && data.roomCode) || '';
     const roomCode = rawCode.trim().toUpperCase();
-    const playerName = (data && data.playerName && data.playerName.trim()) || 'Vezér';
+    const playerName = (data && data.playerName && data.playerName.trim()) || 'Commander';
 
     const room = rooms.get(roomCode);
     if (!room) {
-      return socket.emit('room_error', { message: `A(z) "${roomCode}" kódú szoba nem létezik! Ellenőrizd a kódot.` });
+      return socket.emit('room_error', { message: `Room "${roomCode}" does not exist! Please check the code.` });
     }
 
     if (room.started) {
-      return socket.emit('room_error', { message: 'Ebben a szobában a hadjárat már elkezdődött!' });
+      return socket.emit('room_error', { message: 'The match in this room has already started!' });
     }
 
     const humanCount = room.players.filter(p => !p.isBot).length;
-    if (humanCount >= 3) {
-      return socket.emit('room_error', { message: 'Ez a szoba már megtelt (mind a 3 vezér csatlakozott)!' });
+    if (humanCount >= 5) {
+      return socket.emit('room_error', { message: 'This room is full (all 5 players have joined)!' });
     }
 
     const slotId = getPlayerSlot(room.players);
     if (!slotId) {
-      return socket.emit('room_error', { message: 'Nincs szabad játékoshely a szobában!' });
+      return socket.emit('room_error', { message: 'No open player slots in this room!' });
     }
 
     const colors = getSlotColor(slotId);
@@ -161,7 +169,7 @@ io.on('connection', (socket) => {
     socket.roomCode = roomCode;
     socket.playerId = slotId;
 
-    console.log(`[Szoba Csatlakozás] Kód: ${roomCode}, Játékos: ${playerName} (${slotId})`);
+    console.log(`[Room Joined] Code: ${roomCode}, Player: ${playerName} (${slotId})`);
 
     socket.emit('room_joined', {
       roomCode: roomCode,
@@ -181,13 +189,13 @@ io.on('connection', (socket) => {
     const room = rooms.get(socket.roomCode);
     if (!room || room.hostSocketId !== socket.id || room.started) return;
 
-    if (room.players.length >= 3) return;
+    if (room.players.length >= 5) return;
 
     const slotId = getPlayerSlot(room.players);
     if (!slotId) return;
 
     const colors = getSlotColor(slotId);
-    const botTemplate = HISTORICAL_BOTS[room.players.length % HISTORICAL_BOTS.length];
+    const botTemplate = getNextBotTemplate(room.players);
 
     const botPlayer = {
       socketId: null,
@@ -214,10 +222,10 @@ io.on('connection', (socket) => {
     if (room.started) return;
 
 
-    while (room.players.length < 3) {
+    while (room.players.length < 5) {
       const slotId = getPlayerSlot(room.players);
       const colors = getSlotColor(slotId);
-      const botTemplate = HISTORICAL_BOTS[(room.players.length - 1) % HISTORICAL_BOTS.length];
+      const botTemplate = getNextBotTemplate(room.players);
       room.players.push({
         socketId: null,
         id: slotId,
@@ -231,7 +239,7 @@ io.on('connection', (socket) => {
     }
 
     room.started = true;
-    console.log(`[Játék Indul] Szoba: ${room.code}, Játékosok:`, room.players.map(p => `${p.name} (${p.id})`));
+    console.log(`[Game Started] Room: ${room.code}, Players:`, room.players.map(p => `${p.name} (${p.id})`));
 
 
     io.to(room.code).emit('game_started', {
@@ -251,7 +259,7 @@ io.on('connection', (socket) => {
 
 
   socket.on('disconnect', () => {
-    console.log(`[Socket] Kapcsolat lezárult: ${socket.id}`);
+    console.log(`[Socket] Disconnected: ${socket.id}`);
     const roomCode = socket.roomCode;
     if (!roomCode || !rooms.has(roomCode)) return;
 
@@ -263,7 +271,7 @@ io.on('connection', (socket) => {
 
       if (room.players.length === 0) {
         rooms.delete(roomCode);
-        console.log(`[Szoba Törölve] Üres szoba törölve: ${roomCode}`);
+        console.log(`[Room Deleted] Empty room deleted: ${roomCode}`);
       } else {
 
         if (room.hostSocketId === socket.id) {
@@ -284,7 +292,7 @@ io.on('connection', (socket) => {
       if (leftPlayer) {
         leftPlayer.isBot = true;
         leftPlayer.socketId = null;
-        console.log(`[Játékos Kilépett] ${leftPlayer.name} (${leftPlayer.id}) kilépett a játékból, helyét bot veszi át.`);
+        console.log(`[Player Left] ${leftPlayer.name} (${leftPlayer.id}) left the game, replaced by a bot.`);
 
         let newHostPlayerId = null;
         if (room.hostSocketId === socket.id || leftPlayer.isHost) {
@@ -293,9 +301,9 @@ io.on('connection', (socket) => {
             nextHost.isHost = true;
             room.hostSocketId = nextHost.socketId;
             newHostPlayerId = nextHost.id;
-            console.log(`[Új Szobagazda Kijelölve] ${nextHost.name} (${nextHost.id}) lett az új szobagazda a(z) ${roomCode} szobában!`);
+            console.log(`[New Host] ${nextHost.name} (${nextHost.id}) is now the host in room ${roomCode}!`);
           } else {
-            console.log(`[Szoba Lezárva] Minden élő játékos kilépett a játékból: ${roomCode}`);
+            console.log(`[Room Closed] All human players left room: ${roomCode}`);
             rooms.delete(roomCode);
             return;
           }
@@ -312,6 +320,6 @@ io.on('connection', (socket) => {
 });
 
 server.listen(PORT, () => {
-  console.log(`🏰 USA Foglaló szerver fut a http://localhost:${PORT} címen!`);
-  console.log(`🌐 Render.com környezetben automatikusan készen áll a 3 fős multiplayer szobák kiszolgálására.`);
+  console.log(`🏰 USA Conquest server running at http://localhost:${PORT}!`);
+  console.log(`🌐 Ready on Render.com to host 5-player multiplayer rooms.`);
 });

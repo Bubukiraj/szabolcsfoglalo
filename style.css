@@ -28,6 +28,14 @@
   --p3-light: #3a7bd5;
   --p3-bg: rgba(31, 78, 140, 0.18);
 
+  --p4-color: #d35400;
+  --p4-light: #f39c12;
+  --p4-bg: rgba(211, 84, 0, 0.18);
+
+  --p5-color: #7d3c98;
+  --p5-light: #9b59b6;
+  --p5-bg: rgba(125, 60, 152, 0.18);
+
   --neutral-color: #8c785b;
   --neutral-fill: #eddcc2;
 
@@ -182,8 +190,8 @@ header::before {
 
 .players-bar {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
 }
 
 .player-card {
@@ -222,6 +230,14 @@ header::before {
   background: var(--p3-color);
 }
 
+.player-card.p4::before {
+  background: var(--p4-color);
+}
+
+.player-card.p5::before {
+  background: var(--p5-color);
+}
+
 .player-card.active-turn {
   border-color: var(--gold-bright);
   box-shadow: 0 0 20px rgba(200, 168, 78, 0.5), 0 4px 12px rgba(0, 0, 0, 0.3);
@@ -258,6 +274,14 @@ header::before {
 
 .p3 .player-avatar {
   background: var(--p3-color);
+}
+
+.p4 .player-avatar {
+  background: var(--p4-color);
+}
+
+.p5 .player-avatar {
+  background: var(--p5-color);
 }
 
 .player-details h3 {
@@ -456,6 +480,16 @@ svg#szabolcs-map {
 
 .territory-cell.p3-owner {
   fill: var(--p3-color);
+  fill-opacity: 0.75;
+}
+
+.territory-cell.p4-owner {
+  fill: var(--p4-color);
+  fill-opacity: 0.75;
+}
+
+.territory-cell.p5-owner {
+  fill: var(--p5-color);
   fill-opacity: 0.75;
 }
 
@@ -834,6 +868,14 @@ svg#szabolcs-map {
 
 .log-entry.p3 {
   border-left-color: var(--p3-color);
+}
+
+.log-entry.p4 {
+  border-left-color: var(--p4-color);
+}
+
+.log-entry.p5 {
+  border-left-color: var(--p5-color);
 }
 
 .log-entry.gold {
@@ -1552,6 +1594,16 @@ svg#szabolcs-map {
   border-left: 3px solid var(--p3-color);
 }
 
+.reveal-player-row.p4 {
+  background: var(--p4-bg);
+  border-left: 3px solid var(--p4-color);
+}
+
+.reveal-player-row.p5 {
+  background: var(--p5-bg);
+  border-left: 3px solid var(--p5-color);
+}
+
 
 .start-modal {
   text-align: center;
@@ -1993,7 +2045,7 @@ footer {
 
 
   .players-bar {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
     gap: 5px;
   }
 
@@ -2394,8 +2446,8 @@ footer {
 
 .lobby-roster-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px;
   margin-bottom: 18px;
 }
 
@@ -2423,6 +2475,14 @@ footer {
 
 .lobby-player-card.slot-p3 {
   border-top: 4px solid #3498db;
+}
+
+.lobby-player-card.slot-p4 {
+  border-top: 4px solid #f39c12;
+}
+
+.lobby-player-card.slot-p5 {
+  border-top: 4px solid #9b59b6;
 }
 
 .lobby-player-card.empty {

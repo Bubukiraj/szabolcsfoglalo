@@ -10,9 +10,11 @@ class SzabolcsGame {
 
     
     this.players = [
-      { id: 'p1', name: 'Játékos 1', color: 'p1', colorHex: '#e74c3c', score: 0, isBot: false, castleCity: null, towers: 3, alive: true, lifelines: { choice: 1, guess: 1 } },
+      { id: 'p1', name: 'Player 1', color: 'p1', colorHex: '#e74c3c', score: 0, isBot: false, castleCity: null, towers: 3, alive: true, lifelines: { choice: 1, guess: 1 } },
       { id: 'p2', name: 'Mc Isti', color: 'p2', colorHex: '#2ecc71', score: 0, isBot: true, castleCity: null, towers: 3, alive: true, lifelines: { choice: 1, guess: 1 } },
-      { id: 'p3', name: 'Subi Roli', color: 'p3', colorHex: '#3498db', score: 0, isBot: true, castleCity: null, towers: 3, alive: true, lifelines: { choice: 1, guess: 1 } }
+      { id: 'p3', name: 'Subi Roli', color: 'p3', colorHex: '#3498db', score: 0, isBot: true, castleCity: null, towers: 3, alive: true, lifelines: { choice: 1, guess: 1 } },
+      { id: 'p4', name: 'QA Ninja', color: 'p4', colorHex: '#f39c12', score: 0, isBot: true, castleCity: null, towers: 3, alive: true, lifelines: { choice: 1, guess: 1 } },
+      { id: 'p5', name: 'Bug Hunter', color: 'p5', colorHex: '#9b59b6', score: 0, isBot: true, castleCity: null, towers: 3, alive: true, lifelines: { choice: 1, guess: 1 } }
     ];
 
     
@@ -87,7 +89,9 @@ class SzabolcsGame {
     this.dom.pCards = [
       document.getElementById('card-p1'),
       document.getElementById('card-p2'),
-      document.getElementById('card-p3')
+      document.getElementById('card-p3'),
+      document.getElementById('card-p4'),
+      document.getElementById('card-p5')
     ];
 
     this.dom.modalOverlay = document.getElementById('modal-overlay');
@@ -136,7 +140,7 @@ class SzabolcsGame {
     
     document.getElementById('btn-mute').addEventListener('click', (e) => {
       const isMuted = sounds.toggleMute();
-      e.currentTarget.innerHTML = isMuted ? '🔇 Néma' : '🔊 Hang';
+      e.currentTarget.innerHTML = isMuted ? '🔇 Muted' : '🔊 Sound';
     });
 
     
@@ -316,18 +320,18 @@ class SzabolcsGame {
 
       ${rhumbLinesHtml}
 
-      <text x="510" y="38" class="vintage-region-watermark">• KANADA •</text>
-      <text x="415" y="615" class="vintage-region-watermark" transform="rotate(8 415 615)">• MEXIKÓ •</text>
-      <text x="86" y="310" class="vintage-region-watermark" transform="rotate(-75 86 310)">• CSENDES-ÓCEÁN •</text>
-      <text x="895" y="340" class="vintage-region-watermark" transform="rotate(-70 895 340)">• ATLANTI-ÓCEÁN •</text>
-      <text x="645" y="592" class="vintage-region-watermark">MEXIKÓI-ÖBÖL</text>
+      <text x="510" y="38" class="vintage-region-watermark">• CANADA •</text>
+      <text x="415" y="615" class="vintage-region-watermark" transform="rotate(8 415 615)">• MEXICO •</text>
+      <text x="86" y="310" class="vintage-region-watermark" transform="rotate(-75 86 310)">• PACIFIC OCEAN •</text>
+      <text x="895" y="340" class="vintage-region-watermark" transform="rotate(-70 895 340)">• ATLANTIC OCEAN •</text>
+      <text x="645" y="592" class="vintage-region-watermark">GULF OF MEXICO</text>
 
       <g class="map-cartouche" transform="translate(730, 578)" filter="url(#cartouche-shadow)">
         <rect x="0" y="0" width="205" height="84" rx="6" fill="#fdf7ea" stroke="#7a552b" stroke-width="2" />
         <rect x="4" y="4" width="197" height="76" rx="4" fill="none" stroke="#c8a84e" stroke-width="1" />
         <text x="102" y="18" font-family="'Cinzel', serif" font-size="11" text-anchor="middle" fill="#8b6914">⚔ ★ ⚔</text>
-        <text x="102" y="32" class="cartouche-title">USA HADITÉRKÉP</text>
-        <text x="102" y="44" class="cartouche-subtitle">39 Terület Hódítása • Anno Domini</text>
+        <text x="102" y="32" class="cartouche-title">USA WAR MAP</text>
+        <text x="102" y="44" class="cartouche-subtitle">Conquest of 39 Territories • Anno Domini</text>
         <line x1="25" y1="49" x2="180" y2="49" stroke="#c8a84e" stroke-width="0.8" />
         <g transform="translate(28, 54)">
           <rect x="0" y="0" width="37" height="5" fill="#2c1810" stroke="#7a552b" stroke-width="0.8" />
@@ -337,7 +341,7 @@ class SzabolcsGame {
           <text x="0" y="14" class="scale-text">0</text>
           <text x="74" y="14" class="scale-text">500</text>
           <text x="148" y="14" class="scale-text">1000 km</text>
-          <text x="74" y="23" class="scale-label">Amerikai mérföld lépték</text>
+          <text x="74" y="23" class="scale-label">US Miles Scale</text>
         </g>
       </g>
     `;
@@ -405,12 +409,12 @@ class SzabolcsGame {
       <polygon points="-20,20 -6,2 0,0" fill="#c8a84e" opacity="0.85" />
       <polygon points="-20,20 -2,6 0,0" fill="#5a3e2b" opacity="0.85" />
       <circle r="3.2" fill="#2c1810" stroke="#ffd700" stroke-width="1.2" />
-      <text x="0" y="-36" class="compass-label compass-north">É</text>
-      <text x="38" y="4" class="compass-label">K</text>
-      <text x="0" y="45" class="compass-label">D</text>
-      <text x="-39" y="4" class="compass-label">NY</text>
+      <text x="0" y="-36" class="compass-label compass-north">N</text>
+      <text x="38" y="4" class="compass-label">E</text>
+      <text x="0" y="45" class="compass-label">S</text>
+      <text x="-39" y="4" class="compass-label">W</text>
       <text x="0" y="62" font-family="'Cinzel', serif" font-size="11" font-weight="900" fill="#2c1810" text-anchor="middle" letter-spacing="1.5">U.S.A.</text>
-      <text x="0" y="74" font-family="'Lora', serif" font-style="italic" font-size="8.5" font-weight="700" fill="#8b6914" text-anchor="middle">39 Terület</text>
+      <text x="0" y="74" font-family="'Lora', serif" font-style="italic" font-size="8.5" font-weight="700" fill="#8b6914" text-anchor="middle">39 Territories</text>
     `;
     this.dom.svgMap.appendChild(compassGroup);
 
@@ -472,7 +476,7 @@ class SzabolcsGame {
           <polygon points="${cx - 14},${cy - 18} ${cx - 22},${cy - 14} ${cx - 14},${cy - 10}" fill="${pColor}" opacity="0.6" />
           <g transform="translate(0, -6)">
             <rect x="${cx - 25}" y="${cy - 36}" width="50" height="13" rx="3" fill="#1a0f0a" stroke="#e74c3c" stroke-width="1.5" />
-            <text x="${cx}" y="${cy - 27}" font-family="Cinzel, serif" font-size="8.5" font-weight="900" fill="#e74c3c" text-anchor="middle">💀 ELESETT</text>
+            <text x="${cx}" y="${cy - 27}" font-family="Cinzel, serif" font-size="8.5" font-weight="900" fill="#e74c3c" text-anchor="middle">💀 FALLEN</text>
           </g>
         </g>
       `;
@@ -522,7 +526,7 @@ class SzabolcsGame {
           <rect x="${cx - 25}" y="${cy - 43}" width="50" height="13" rx="3" fill="#2c1810" stroke="${pColor}" stroke-width="1.5" />
           <rect x="${cx - 23}" y="${cy - 41}" width="46" height="9" rx="1.5" fill="rgba(0,0,0,0.4)" />
           <text x="${cx}" y="${cy - 33.5}" font-family="Cinzel, serif" font-size="8.5" font-weight="900" fill="#f5e6c8" text-anchor="middle" letter-spacing="0.8px">
-            🏰 VÁR ${roman}
+            🏰 BASE ${roman}
           </text>
         </g>
       </g>
@@ -591,25 +595,25 @@ class SzabolcsGame {
 
   onTerritoryHover(city) {
     const ownerId = this.territoryOwners[city.id];
-    let ownerText = 'Független terület';
+    let ownerText = 'Neutral territory';
     let ownerColor = 'var(--text-muted)';
 
     if (ownerId) {
       const p = this.players.find(x => x.id === ownerId);
-      ownerText = `${p.name} birtoka`;
+      ownerText = `Owned by ${p.name}`;
       ownerColor = p.colorHex;
     }
 
     const isBase = this.players.some(p => p.castleCity === city.id);
-    const baseBadge = isBase ? ' 🏰 [BÁZIS VÁR]' : '';
+    const baseBadge = isBase ? ' 🏰 [BASE]' : '';
 
     this.dom.previewBox.innerHTML = `
       <div class="name" style="color: ${ownerColor}">${city.name}${baseBadge}</div>
       <div class="region-tag">${city.region}</div>
       <div class="desc">${city.desc}</div>
       <div class="meta-row">
-        <span>Érték: <strong>${city.points} pont</strong></span>
-        <span>Birtokos: <strong style="color:${ownerColor}">${ownerText}</strong></span>
+        <span>Value: <strong>${city.points} pts</strong></span>
+        <span>Owner: <strong style="color:${ownerColor}">${ownerText}</strong></span>
       </div>
     `;
   }
@@ -656,7 +660,7 @@ class SzabolcsGame {
     this.myPlayerId = 'p1';
     this.isHost = true;
 
-    const p1Name = document.getElementById('player-name-input').value.trim() || 'Játékos 1';
+    const p1Name = document.getElementById('player-name-input').value.trim() || 'Player 1';
 
     this.players[0].name = p1Name;
     this.players[0].isBot = false;
@@ -666,21 +670,16 @@ class SzabolcsGame {
     this.players[0].alive = true;
     this.players[0].lifelines = { choice: 1, guess: 1 };
 
-    this.players[1].name = 'Mc Isti';
-    this.players[1].isBot = true;
-    this.players[1].score = 0;
-    this.players[1].towers = 3;
-    this.players[1].castleCity = null;
-    this.players[1].alive = true;
-    this.players[1].lifelines = { choice: 1, guess: 1 };
-
-    this.players[2].name = 'Subi Roli';
-    this.players[2].isBot = true;
-    this.players[2].score = 0;
-    this.players[2].towers = 3;
-    this.players[2].castleCity = null;
-    this.players[2].alive = true;
-    this.players[2].lifelines = { choice: 1, guess: 1 };
+    const botNames = ['Mc Isti', 'Subi Roli', 'QA Ninja', 'Bug Hunter'];
+    for (let i = 1; i < this.players.length; i++) {
+      this.players[i].name = botNames[i - 1] || `Bot ${i}`;
+      this.players[i].isBot = true;
+      this.players[i].score = 0;
+      this.players[i].towers = 3;
+      this.players[i].castleCity = null;
+      this.players[i].alive = true;
+      this.players[i].lifelines = { choice: 1, guess: 1 };
+    }
 
     this.territoryOwners = {};
     this.currentRound = 1;
@@ -697,12 +696,13 @@ class SzabolcsGame {
 
     this.players.forEach((p, idx) => {
       const card = this.dom.pCards[idx];
+      if (!card) return;
       card.querySelector('.player-name').innerText = p.name;
       const botTag = card.querySelector('.bot-tag');
       if (botTag) botTag.style.display = p.isBot ? 'inline-block' : 'none';
       card.querySelector('.castle-towers').innerText = '🏰 🏰 🏰';
       card.querySelector('.score').innerText = '0';
-      card.querySelector('.sub-stat').innerText = '0 állam';
+      card.querySelector('.sub-stat').innerText = '0 states';
       card.style.opacity = '1';
     });
 
@@ -715,7 +715,7 @@ class SzabolcsGame {
     });
 
     this.dom.logArea.innerHTML = '';
-    this.logEvent('Új hadjárat indult az Amerikai Egyesült Államokban!', 'gold');
+    this.logEvent('New 5-player campaign started in the United States!', 'gold');
     this.closeModal();
 
     this.startBaseSelectionPhase();
@@ -726,8 +726,8 @@ class SzabolcsGame {
   
   startBaseSelectionPhase() {
     this.phase = 'BASE_SELECT';
-    this.dom.phaseText.innerText = '1. Fázis: Bázisválasztás';
-    this.dom.roundText.innerText = 'Kezdés';
+    this.dom.phaseText.innerText = 'Phase 1: Base Selection';
+    this.dom.roundText.innerText = 'Start';
     this.activePlayerIdx = 0;
     this.promptNextBaseSelection();
   }
@@ -735,8 +735,8 @@ class SzabolcsGame {
   promptNextBaseSelection() {
     if (this.activePlayerIdx >= this.players.length) {
       this.actionLocked = true;
-      this.updateTurnBanner('🏰 Minden vezér felépítette várát! Kezdődik a Honfoglalás!', '2. Fázis');
-      this.logEvent('Minden vezér felépítette várát! Kezdődik a Honfoglalás!', 'gold');
+      this.updateTurnBanner('🏰 All players have built their bases! Expansion begins!', 'Phase 2');
+      this.logEvent('All players have built their bases! Territory expansion begins!', 'gold');
       sounds.playBattleHorn();
       const t = setTimeout(() => this.startExpansionPhase(), 1500);
       this.animTimeouts.push(t);
@@ -749,13 +749,13 @@ class SzabolcsGame {
     if (this.isOnlineGame) {
       if (player.id === this.myPlayerId) {
         this.actionLocked = false;
-        this.updateTurnBanner(`🚩 A TE KÖRÖD: Válassz bázisállamot a térképen!`, '1. Fázis');
-        this.setInstruction(`Kattints egy szabad amerikai államra a bázisod felépítéséhez!`);
+        this.updateTurnBanner(`🚩 YOUR TURN: Choose a base territory on the map!`, 'Phase 1');
+        this.setInstruction(`Click a neutral US territory to build your base!`);
         this.markAvailableBaseCities();
       } else {
         this.actionLocked = true;
-        this.updateTurnBanner(`🚩 ${player.name} bázisvárost választ...`, '1. Fázis');
-        this.setInstruction(`${player.name} épp bázisvárost választ a térképen...`);
+        this.updateTurnBanner(`🚩 ${player.name} is choosing a base...`, 'Phase 1');
+        this.setInstruction(`${player.name} is choosing a base territory on the map...`);
         this.cleanTargetableCells();
         if (player.isBot && this.isHost) {
           const t = setTimeout(() => this.botPickBase(player), 1200);
@@ -767,14 +767,14 @@ class SzabolcsGame {
 
     if (player.isBot) {
       this.actionLocked = true;
-      this.updateTurnBanner(`🤖 ${player.name} bázisvárost választ...`, '1. Fázis');
-      this.setInstruction(`${player.name} bázisvárost választ a térképen...`);
-      const t = setTimeout(() => this.botPickBase(player), 1300);
+      this.updateTurnBanner(`🤖 ${player.name} is choosing a base...`, 'Phase 1');
+      this.setInstruction(`${player.name} is choosing a base territory on the map...`);
+      const t = setTimeout(() => this.botPickBase(player), 900);
       this.botTimeouts.push(t);
     } else {
       this.actionLocked = false;
-      this.updateTurnBanner(`🚩 ${player.name} köre: Válassz bázisvárost!`, '1. Fázis');
-      this.setInstruction(`${player.name}, válassz ki egy várost a térképen a BÁZISODNAK!`);
+      this.updateTurnBanner(`🚩 ${player.name}'s turn: Choose your base!`, 'Phase 1');
+      this.setInstruction(`${player.name}, select a territory on the map for your BASE!`);
       this.markAvailableBaseCities();
     }
   }
@@ -852,16 +852,16 @@ class SzabolcsGame {
 
     sounds.playCapture();
     this.updatePlayerScorecards();
-    this.logEvent(`${player.name} felépítette várát itt: ${city.name} (+${city.points} pt)!`, player.color);
+    this.logEvent(`${player.name} built a base in ${city.name} (+${city.points} pts)!`, player.color);
   }
 
-  
-  
-  
+
+
+
   startExpansionPhase() {
     this.phase = 'EXPANSION';
     this.currentRound = 1;
-    this.dom.phaseText.innerText = '2. Fázis: Honfoglalás';
+    this.dom.phaseText.innerText = 'Phase 2: Expansion';
     this.cleanTargetableCells();
     this.triggerExpansionRound();
   }
@@ -871,17 +871,17 @@ class SzabolcsGame {
     const freeCities = this.mapData.cities.filter(c => !this.territoryOwners[c.id]);
 
     if (freeCities.length === 0) {
-      this.updateTurnBanner('🏰 Minden állam gazdára talált! Kezdődik a csaták kora!', '3. Fázis');
-      this.logEvent('Minden amerikai állam gazdára talált! Kezdődik a csaták kora!', 'gold');
+      this.updateTurnBanner('🏰 All territories claimed! Battle Phase begins!', 'Phase 3');
+      this.logEvent('All US territories have been claimed! Battle Phase begins!', 'gold');
       sounds.playBattleHorn();
       const t = setTimeout(() => this.startBattlePhase(), 1600);
       this.animTimeouts.push(t);
       return;
     }
 
-    this.dom.roundText.innerText = `${this.currentRound}. Területszerző kör (${freeCities.length} szabad állam)`;
-    this.updateTurnBanner(`🚩 ${this.currentRound}. Honfoglaló kvízkör (${freeCities.length} szabad állam maradt)`, 'Honfoglalás');
-    this.setInstruction('Készülj fel a kérdésre! A legjobb válaszadó szabad államot foglalhat!');
+    this.dom.roundText.innerText = `Expansion Round ${this.currentRound} (${freeCities.length} free)`;
+    this.updateTurnBanner(`🚩 Expansion Round ${this.currentRound} (${freeCities.length} free territories left)`, 'Expansion');
+    this.setInstruction('Get ready! Fastest correct answers earn 3, 2, or 1 territories!');
 
     const t = setTimeout(() => {
       this.showBriefingModal('EXPANSION');
@@ -889,12 +889,12 @@ class SzabolcsGame {
     this.animTimeouts.push(t);
   }
 
-  
-  
-  
+
+
+
   startBattlePhase() {
     this.phase = 'BATTLE';
-    this.dom.phaseText.innerText = '3. Fázis: Csaták & Várrombolás';
+    this.dom.phaseText.innerText = 'Phase 3: Battles & Sieges';
     this.currentRound = 1;
     this.activePlayerIdx = 0;
     this.promptNextBattleTurn();
@@ -915,12 +915,12 @@ class SzabolcsGame {
 
     const attacker = this.players[this.activePlayerIdx];
     this.highlightActiveCard(this.activePlayerIdx);
-    this.dom.roundText.innerText = `${this.currentRound} / ${this.maxBattleRounds}. Csata forduló`;
+    this.dom.roundText.innerText = `Battle Round ${this.currentRound} / ${this.maxBattleRounds}`;
 
     const attackTargets = this.getValidAttackTargets(attacker);
 
     if (attackTargets.length === 0) {
-      this.logEvent(`${attacker.name} nem tud szomszédos várost támadni, kimarad a köre.`, attacker.color);
+      this.logEvent(`${attacker.name} has no adjacent enemy territory to attack, skipping turn.`, attacker.color);
       this.advanceBattleTurn();
       return;
     }
@@ -928,13 +928,13 @@ class SzabolcsGame {
     if (this.isOnlineGame) {
       if (attacker.id === this.myPlayerId) {
         this.actionLocked = false;
-        this.updateTurnBanner(`⚔️ A TE TÁMADÓ KÖRÖD! Válassz egy szomszédos ellenséges várost!`, `Csata ${this.currentRound}`);
-        this.setInstruction(`Kattints egy villogó ellenséges városra a TÁMADÁSHOZ!`);
+        this.updateTurnBanner(`⚔️ YOUR ATTACK TURN! Choose an adjacent enemy territory!`, `Battle ${this.currentRound}`);
+        this.setInstruction(`Click a flashing enemy territory to ATTACK!`);
         this.markAttackTargets(attackTargets);
       } else {
         this.actionLocked = true;
-        this.updateTurnBanner(`⚔️ ${attacker.name} hadjáratot tervez...`, `Csata ${this.currentRound}`);
-        this.setInstruction(`${attacker.name} épp célpontot választ a térképen...`);
+        this.updateTurnBanner(`⚔️ ${attacker.name} is planning an attack...`, `Battle ${this.currentRound}`);
+        this.setInstruction(`${attacker.name} is choosing a target on the map...`);
         this.cleanTargetableCells();
         if (attacker.isBot && this.isHost) {
           const t = setTimeout(() => this.botExecuteAttack(attacker, attackTargets), 1500);
@@ -946,14 +946,14 @@ class SzabolcsGame {
 
     if (attacker.isBot) {
       this.actionLocked = true;
-      this.updateTurnBanner(`🤖 ${attacker.name} hadjáratot tervez egy ellenséges város ellen...`, `Csata ${this.currentRound}`);
-      this.setInstruction(`${attacker.name} hadjáratot tervez...`);
-      const t = setTimeout(() => this.botExecuteAttack(attacker, attackTargets), 1600);
+      this.updateTurnBanner(`🤖 ${attacker.name} is planning an attack...`, `Battle ${this.currentRound}`);
+      this.setInstruction(`${attacker.name} is choosing a target...`);
+      const t = setTimeout(() => this.botExecuteAttack(attacker, attackTargets), 1400);
       this.botTimeouts.push(t);
     } else {
       this.actionLocked = false;
-      this.updateTurnBanner(`⚔️ ${attacker.name} támadása következik! Válassz egy szomszédos ellenséges várost!`, `Csata ${this.currentRound}`);
-      this.setInstruction(`${attacker.name}, válassz egy villogó ellenséges várost a TÁMADÁSHOZ!`);
+      this.updateTurnBanner(`⚔️ ${attacker.name}'s attack! Choose an adjacent enemy territory!`, `Battle ${this.currentRound}`);
+      this.setInstruction(`${attacker.name}, click a flashing enemy territory to ATTACK!`);
       this.markAttackTargets(attackTargets);
     }
   }
@@ -1067,14 +1067,14 @@ class SzabolcsGame {
     this.battleTargetCity = targetCity;
 
     const isBaseAttack = (defender.castleCity === targetCity.id);
-    const attackDesc = isBaseAttack ? '🏰 BÁZISVÁR OSTROMA' : 'terület elfoglalása';
+    const attackDesc = isBaseAttack ? '🏰 BASE SIEGE' : 'territory conquest';
 
     this.drawAttackAnimation(this.battleAttackerCity, targetCity);
     sounds.playSwordClash();
     sounds.playBattleHorn();
 
-    this.updateTurnBanner(`⚔️ ${attacker.name} megtámadta ${targetCity.name} városát! Védő: ${defender.name}`, 'Harcban');
-    this.logEvent(`⚔️ ${attacker.name} megtámadta ${defender.name} védelmét itt: ${targetCity.name} (${attackDesc})!`, 'gold');
+    this.updateTurnBanner(`⚔️ ${attacker.name} attacked ${targetCity.name}! Defender: ${defender.name}`, 'In Battle');
+    this.logEvent(`⚔️ ${attacker.name} attacked ${defender.name} in ${targetCity.name} (${attackDesc})!`, 'gold');
 
     const t = setTimeout(() => {
       this.showBriefingModal('BATTLE');
@@ -1114,8 +1114,8 @@ class SzabolcsGame {
 
     if (context === 'BATTLE') {
       const isBase = (this.battleDefender.castleCity === this.battleTargetCity.id);
-      this.dom.briefingBadge.innerText = isBase ? '🏰 BÁZISVÁR OSTROMA!' : '⚔️ VÁROS MEGTÁMADÁSA!';
-      this.dom.briefingTitle.innerText = `${this.battleTargetCity.name} ostroma`;
+      this.dom.briefingBadge.innerText = isBase ? '🏰 BASE SIEGE!' : '⚔️ TERRITORY ATTACK!';
+      this.dom.briefingTitle.innerText = `Battle for ${this.battleTargetCity.name}`;
 
       this.dom.briefingAttackerAvatar.innerText = this.battleAttacker.name[0];
       this.dom.briefingAttackerAvatar.style.background = this.battleAttacker.colorHex;
@@ -1125,32 +1125,32 @@ class SzabolcsGame {
       this.dom.briefingDefenderAvatar.style.background = this.battleDefender.colorHex;
       this.dom.briefingDefenderName.innerText = this.battleDefender.name;
 
-      const baseNote = isBase ? ` (Védő vára: ${this.battleDefender.towers}/3 torony!)` : '';
-      this.dom.briefingStakes.innerHTML = `Tét: <strong>${this.battleTargetCity.points} pont</strong> és ${this.battleTargetCity.name} birtoklása!${baseNote}`;
+      const baseNote = isBase ? ` (Defender castle: ${this.battleDefender.towers}/3 towers!)` : '';
+      this.dom.briefingStakes.innerHTML = `Stakes: <strong>${this.battleTargetCity.points} pts</strong> and control of ${this.battleTargetCity.name}!${baseNote}`;
     } else {
-      this.dom.briefingBadge.innerText = '🚩 HONFOGLALÓ KVÍZKÖR';
-      this.dom.briefingTitle.innerText = 'Küzdelem a szabad amerikai államokért!';
+      this.dom.briefingBadge.innerText = '🚩 EXPANSION QUIZ ROUND';
+      this.dom.briefingTitle.innerText = 'Battle for Free US Territories!';
 
       this.dom.briefingAttackerAvatar.innerText = '⚔️';
       this.dom.briefingAttackerAvatar.style.background = '#d4af37';
-      this.dom.briefingAttackerName.innerText = 'Minden élő vezér';
+      this.dom.briefingAttackerName.innerText = 'All Living Players';
 
       this.dom.briefingDefenderAvatar.innerText = '📍';
       this.dom.briefingDefenderAvatar.style.background = '#4a5568';
-      this.dom.briefingDefenderName.innerText = 'Szabad területek';
+      this.dom.briefingDefenderName.innerText = 'Free Territories';
 
-      this.dom.briefingStakes.innerHTML = 'A legpontosabb és leggyorsabb válaszadók szabad várost foglalhatnak el!';
+      this.dom.briefingStakes.innerHTML = '1st fastest correct gets 3 picks, 2nd gets 2, 3rd gets 1!';
     }
 
-    this.dom.briefingCountdown.innerText = `A kérdés ${this.briefingTimeLeft} másodperc múlva indul...`;
+    this.dom.briefingCountdown.innerText = `Question starts in ${this.briefingTimeLeft}s...`;
 
     this.briefingTimer = setInterval(() => {
       this.briefingTimeLeft--;
       if (this.briefingTimeLeft > 0) {
-        this.dom.briefingCountdown.innerText = `A kérdés ${this.briefingTimeLeft} másodperc múlva indul...`;
+        this.dom.briefingCountdown.innerText = `Question starts in ${this.briefingTimeLeft}s...`;
       } else {
         clearInterval(this.briefingTimer);
-        this.dom.briefingCountdown.innerText = 'Kérdés betöltése...';
+        this.dom.briefingCountdown.innerText = 'Loading question...';
         this.launchQuestionModal();
       }
     }, 1000);
@@ -1160,7 +1160,7 @@ class SzabolcsGame {
     clearInterval(this.briefingTimer);
     if (this.isOnlineGame && !this.isHost) {
       if (this.dom.briefingCountdown) {
-        this.dom.briefingCountdown.innerText = 'Kérdés betöltése a szobagazdától...';
+        this.dom.briefingCountdown.innerText = 'Waiting for question from host...';
       }
       return;
     }
@@ -1325,7 +1325,7 @@ class SzabolcsGame {
       this.dom.answerStatusPill.innerHTML = '';
     }
 
-    this.dom.quizTopic.innerText = this.currentQuestion.topic || 'Műveltség';
+    this.dom.quizTopic.innerText = this.currentQuestion.topic || 'Software Testing';
     this.dom.questionText.innerText = this.currentQuestion.q;
 
     if (this.currentQuestion.type === 'choice') {
@@ -1591,7 +1591,7 @@ class SzabolcsGame {
     this.players.forEach(p => {
       if (!this.playerAnswers[p.id] && p.alive) {
         this.playerAnswers[p.id] = {
-          answer: 'Nem válaszolt',
+          answer: 'No answer',
           time: 20,
           isCorrect: false,
           diff: 999999
@@ -1625,7 +1625,7 @@ class SzabolcsGame {
 
     if (isGuess) {
       banner.innerHTML = `
-        <span class="reveal-exact-label">🎯 A PONTOS HELYES ÉRTÉK:</span>
+        <span class="reveal-exact-label">🎯 EXACT ANSWER:</span>
         <div class="reveal-exact-number-wrap">
           <span class="reveal-exact-number">${this.currentQuestion.answer}</span>
           <span class="reveal-exact-unit">${this.currentQuestion.unit || ''}</span>
@@ -1636,7 +1636,7 @@ class SzabolcsGame {
       const correctLetter = letters[this.currentQuestion.shuffledCorrectIndex];
       const correctText = this.currentQuestion.shuffledChoices[this.currentQuestion.shuffledCorrectIndex];
       banner.innerHTML = `
-        <span class="reveal-exact-label">✅ A HELYES VÁLASZ:</span>
+        <span class="reveal-exact-label">✅ CORRECT ANSWER:</span>
         <div class="reveal-exact-text">${correctLetter}: ${correctText}</div>
       `;
     }
@@ -1652,19 +1652,19 @@ class SzabolcsGame {
       if (isGuess) {
         if (typeof item.answer === 'number') {
           const sign = item.answer > this.currentQuestion.answer ? `+${item.diff}` : `-${item.diff}`;
-          const exactBadge = item.diff === 0 ? '🏆 PONTOS TALÁLAT!' : `eltérés: ${sign}`;
-          guessInfo = `Tipp: <strong>${item.answer}</strong> (${exactBadge})`;
+          const exactBadge = item.diff === 0 ? '🏆 EXACT MATCH!' : `diff: ${sign}`;
+          guessInfo = `Guess: <strong>${item.answer}</strong> (${exactBadge})`;
         } else {
-          guessInfo = 'Nem tippelt időben';
+          guessInfo = 'Timed out';
         }
       } else {
         if (typeof item.answer === 'number') {
           const letters = ['A', 'B', 'C', 'D'];
           const chosenLetter = letters[item.answer];
           const chosenText = this.currentQuestion.shuffledChoices[item.answer];
-          guessInfo = item.isCorrect ? `✅ [${chosenLetter}] Helyes válasz!` : `❌ [${chosenLetter}: ${chosenText}]`;
+          guessInfo = item.isCorrect ? `✅ [${chosenLetter}] Correct!` : `❌ [${chosenLetter}: ${chosenText}]`;
         } else {
-          guessInfo = 'Nem válaszolt';
+          guessInfo = 'No answer';
         }
       }
 
@@ -1676,7 +1676,7 @@ class SzabolcsGame {
       }
       row.innerHTML = `
         <span><strong>${crown}${item.player.name}</strong> <span class="player-guess-tag">${guessInfo}</span></span>
-        <span>⏱️ ${item.time.toFixed(1)} mp</span>
+        <span>⏱️ ${item.time.toFixed(1)} s</span>
       `;
       this.dom.revealBox.appendChild(row);
     });
@@ -1694,7 +1694,7 @@ class SzabolcsGame {
 
     const nextBtn = document.createElement('button');
     nextBtn.className = 'reveal-skip-btn';
-    nextBtn.innerHTML = 'Tovább a hadjáratra ➔';
+    nextBtn.innerHTML = 'Continue Campaign ➔';
     nextBtn.addEventListener('click', () => {
       sounds.playClick();
       advance();
@@ -1747,18 +1747,21 @@ class SzabolcsGame {
   resolveExpansionRound(ranked) {
     this.closeModal();
 
+    const correctRanked = (this.currentQuestion.type === 'choice')
+      ? ranked.filter(r => r.isCorrect)
+      : ranked;
+
+    const rewards = [3, 2, 1];
     const winners = [];
-    if (this.currentQuestion.type === 'choice') {
-      if (ranked[0] && ranked[0].isCorrect) winners.push(ranked[0].player);
-      if (ranked[1] && ranked[1].isCorrect) winners.push(ranked[1].player);
-    } else {
-      if (ranked[0]) winners.push(ranked[0].player);
-      if (ranked[1]) winners.push(ranked[1].player);
+    for (let i = 0; i < Math.min(3, correctRanked.length); i++) {
+      for (let k = 0; k < rewards[i]; k++) {
+        winners.push(correctRanked[i].player);
+      }
     }
 
     if (winners.length === 0) {
-      this.updateTurnBanner('Senki sem adott helyes választ, a kör területszerzés nélkül ért véget.', 'Honfoglalás');
-      this.logEvent('Senki sem adott helyes választ, a kör területszerzés nélkül ért véget.', 'gold');
+      this.updateTurnBanner('Nobody answered correctly — no territories claimed this round.', 'Expansion');
+      this.logEvent('Nobody answered correctly — no territories claimed this round.', 'gold');
       this.currentRound++;
       this.triggerExpansionRound();
       return;
@@ -1780,34 +1783,35 @@ class SzabolcsGame {
       return;
     }
 
-    
     this.currentPicker = this.pendingConquerors.shift();
+    const picksLeftForCurrent = 1 + this.pendingConquerors.filter(p => p.id === this.currentPicker.id).length;
     this.highlightActiveCard(this.players.indexOf(this.currentPicker));
 
     const validTargets = this.getValidExpansionTargets(this.currentPicker);
     const freeCount = freeCities.length;
     const isAdjacentOnly = (validTargets.length < freeCount);
 
+    const picksLabel = picksLeftForCurrent > 1 ? ` (${picksLeftForCurrent} picks left)` : '';
     const bannerMsg = isAdjacentOnly
-      ? `🚩 Megnyerted a kört! Válassz egy SZOMSZÉDOS szabad várost!`
-      : `🚩 Megnyerted a kört! Válassz egy szabad várost!`;
+      ? `🚩 You won! Pick an ADJACENT free territory!${picksLabel}`
+      : `🚩 You won! Pick any free territory!${picksLabel}`;
     const instrMsg = isAdjacentOnly
-      ? `Kattints a határaid mentén villogó SZOMSZÉDOS szabad városok egyikére!`
-      : `Mivel nincs közvetlen szomszédos szabad terület, bármelyik megmaradt várost választhatod!`;
+      ? `Click a flashing ADJACENT free territory along your borders!${picksLabel}`
+      : `No adjacent free territory left — pick any remaining free territory!${picksLabel}`;
 
     if (this.isOnlineGame) {
       if (this.currentPicker.id === this.myPlayerId) {
         this.actionLocked = false;
-        this.updateTurnBanner(bannerMsg, 'Honfoglalás');
+        this.updateTurnBanner(bannerMsg, 'Expansion');
         this.setInstruction(instrMsg);
         this.markAvailableExpansionCities(this.currentPicker);
       } else {
         this.actionLocked = true;
-        this.updateTurnBanner(`🚩 ${this.currentPicker.name} nyert! Területet választ a térképen...`, 'Honfoglalás');
-        this.setInstruction(`${this.currentPicker.name} szomszédos szabad várost választ a térképen...`);
+        this.updateTurnBanner(`🚩 ${this.currentPicker.name} is picking a territory...${picksLabel}`, 'Expansion');
+        this.setInstruction(`${this.currentPicker.name} is choosing a free territory on the map...`);
         this.cleanTargetableCells();
         if (this.currentPicker.isBot && this.isHost) {
-          const t = setTimeout(() => this.botPickExpansionTerritory(this.currentPicker), 1200);
+          const t = setTimeout(() => this.botPickExpansionTerritory(this.currentPicker), 900);
           this.botTimeouts.push(t);
         }
       }
@@ -1816,13 +1820,13 @@ class SzabolcsGame {
 
     if (this.currentPicker.isBot) {
       this.actionLocked = true;
-      this.updateTurnBanner(`🤖 ${this.currentPicker.name} szabad várost választ a térképen...`, 'Honfoglalás');
-      this.setInstruction(`${this.currentPicker.name} szabad várost választ a térképen...`);
-      const t = setTimeout(() => this.botPickExpansionTerritory(this.currentPicker), 1300);
+      this.updateTurnBanner(`🤖 ${this.currentPicker.name} is picking a territory...${picksLabel}`, 'Expansion');
+      this.setInstruction(`${this.currentPicker.name} is choosing a free territory on the map...`);
+      const t = setTimeout(() => this.botPickExpansionTerritory(this.currentPicker), 750);
       this.botTimeouts.push(t);
     } else {
       this.actionLocked = false;
-      this.updateTurnBanner(bannerMsg, 'Honfoglalás');
+      this.updateTurnBanner(bannerMsg, 'Expansion');
       this.setInstruction(instrMsg);
       this.markAvailableExpansionCities(this.currentPicker);
     }
@@ -1884,7 +1888,7 @@ class SzabolcsGame {
     const validTargets = this.getValidExpansionTargets(this.currentPicker);
     if (!validTargets.some(t => t.id === city.id)) {
       sounds.playWrong();
-      this.setInstruction('⚠️ Csak a határaid mentén lévő SZOMSZÉDOS szabad várost választhatod!');
+      this.setInstruction('⚠️ You can only pick an ADJACENT free territory along your borders!');
       return;
     }
 
@@ -1938,8 +1942,8 @@ class SzabolcsGame {
 
     sounds.playCapture();
     this.updatePlayerScorecards();
-    this.updateTurnBanner(`🚩 ${player.name} elfoglalta ${city.name} városát (+${city.points} pt)!`, 'Sikeres hódítás');
-    this.logEvent(`🚩 ${player.name} birtokba vette ${city.name} városát (+${city.points} pt)!`, player.color);
+    this.updateTurnBanner(`🚩 ${player.name} claimed ${city.name} (+${city.points} pts)!`, 'Claimed');
+    this.logEvent(`🚩 ${player.name} claimed ${city.name} (+${city.points} pts)!`, player.color);
   }
 
   
@@ -1994,8 +1998,8 @@ class SzabolcsGame {
           defender.alive = false;
           sounds.playVictory();
           this.updateCastleBadge(targetCity, defender, 0);
-          this.updateTurnBanner(`👑 ${defender.name} BÁZISA ELESETT! ${attacker.name} megszerezte minden városát!`, 'Bázisgyőzelem');
-          this.logEvent(`👑 ${defender.name} BÁZISA ELESETT! ${defender.name} kiesett a játékból, minden városa ${attacker.name} birtokába kerül!`, attacker.color);
+          this.updateTurnBanner(`👑 ${defender.name}'s BASE FELL! ${attacker.name} claimed all their territories!`, 'Base Conquered');
+          this.logEvent(`👑 ${defender.name}'s BASE FELL! ${defender.name} is eliminated, all territories transfer to ${attacker.name}!`, attacker.color);
 
           this.mapData.cities.forEach(c => {
             if (this.territoryOwners[c.id] === defender.id) {
@@ -2011,8 +2015,8 @@ class SzabolcsGame {
         } else {
           
           this.updatePlayerScorecards();
-          this.updateTurnBanner(`💥 SIKERES ROHAM! 1 torony ledőlt (${defender.towers}/3 torony maradt)! ${attacker.name} folytatja a vár ostromát!`, 'Várharc');
-          this.logEvent(`💥 SIKERES ROHAM! 1 torony ledőlt (${defender.towers}/3 torony maradt)! ${attacker.name} újabb rohamot indít ${targetCity.name} falai ellen!`, attacker.color);
+          this.updateTurnBanner(`💥 DIRECT HIT! 1 tower destroyed (${defender.towers}/3 left)! ${attacker.name} continues the siege!`, 'Castle Siege');
+          this.logEvent(`💥 DIRECT HIT! 1 tower destroyed (${defender.towers}/3 left)! ${attacker.name} launches another assault on ${targetCity.name}!`, attacker.color);
 
           const t = setTimeout(() => {
             this.executeBattleDuel(attacker, defender, this.battleAttackerCity, targetCity);
@@ -2029,8 +2033,8 @@ class SzabolcsGame {
         poly.setAttribute('class', `territory-cell ${attacker.color}-owner`);
 
         sounds.playCapture();
-        this.updateTurnBanner(`⚔️ ${attacker.name} sikeresen elfoglalta ${targetCity.name} városát! (+${targetCity.points} pt)`, 'Győztes csata');
-        this.logEvent(`⚔️ ${attacker.name} sikeresen elfoglalta ${targetCity.name} városát ${defender.name}-től (+${targetCity.points} pt)!`, attacker.color);
+        this.updateTurnBanner(`⚔️ ${attacker.name} conquered ${targetCity.name}! (+${targetCity.points} pts)`, 'Battle Won');
+        this.logEvent(`⚔️ ${attacker.name} conquered ${targetCity.name} from ${defender.name} (+${targetCity.points} pts)!`, attacker.color);
 
         this.updatePlayerScorecards();
         this.advanceBattleTurn();
@@ -2038,8 +2042,8 @@ class SzabolcsGame {
     } else {
       
       sounds.playCorrect();
-      this.updateTurnBanner(`🛡️ ${defender.name} sikeresen megvédte ${targetCity.name} falait!`, 'Sikeres védelem');
-      this.logEvent(`🛡️ ${defender.name} visszaverte ${attacker.name} támadását ${targetCity.name} falainál! Az ostrom megszakadt.`, defender.color);
+      this.updateTurnBanner(`🛡️ ${defender.name} successfully defended ${targetCity.name}!`, 'Defense Held');
+      this.logEvent(`🛡️ ${defender.name} repelled ${attacker.name}'s attack on ${targetCity.name}!`, defender.color);
 
       this.updatePlayerScorecards();
       this.advanceBattleTurn();
@@ -2099,7 +2103,7 @@ class SzabolcsGame {
       if (!targetBtn.querySelector('.lifeline-badge')) {
         const badge = document.createElement('span');
         badge.className = 'lifeline-badge';
-        badge.innerText = '⭐ BIZTOS VÁLASZ!';
+        badge.innerText = '⭐ GUARANTEED!';
         targetBtn.appendChild(badge);
       }
       
@@ -2108,7 +2112,7 @@ class SzabolcsGame {
       this.handlePlayerAnswer(p1.id, correctIdx);
     }
 
-    this.logEvent(`💡 ${p1.name} segítséget kért: a helyes választ automatikusan kiválasztotta a rendszer!`, 'gold');
+    this.logEvent(`💡 ${p1.name} used Hint: the correct answer was automatically selected!`, 'gold');
   }
 
   useLifelineGuess() {
@@ -2128,7 +2132,7 @@ class SzabolcsGame {
     this.dom.guessInput.value = nearVal;
     this.dom.guessSlider.value = Math.min(parseInt(this.dom.guessSlider.max), nearVal);
     this.dom.guessInput.classList.add('hint-applied');
-    this.logEvent(`🎯 ${p1.name} segítséget kért: a hadmérnök beállította a precíz értéket (${nearVal})!`, 'gold');
+    this.logEvent(`🎯 ${p1.name} used Estimate: precision value set (${nearVal})!`, 'gold');
 
     
     this.submitGuess();
@@ -2163,13 +2167,14 @@ class SzabolcsGame {
   updatePlayerScorecards() {
     this.players.forEach((p, idx) => {
       const card = this.dom.pCards[idx];
+      if (!card) return;
       const count = Object.values(this.territoryOwners).filter(id => id === p.id).length;
       card.querySelector('.score').innerText = p.score;
-      card.querySelector('.sub-stat').innerText = `${count} állam`;
+      card.querySelector('.sub-stat').innerText = `${count} states`;
 
       const towersStr = p.alive
         ? Array(p.towers).fill('🏰').join(' ')
-        : '💀 KIESETT';
+        : '💀 ELIMINATED';
       card.querySelector('.castle-towers').innerText = towersStr;
 
       if (!p.alive) {
@@ -2200,10 +2205,10 @@ class SzabolcsGame {
     });
 
     const winner = ranking[0];
-    this.updateTurnBanner(`🏆 A hadjárat véget ért! Győztes: ${winner.name}`, 'Győzelem');
-    this.logEvent(`🏆 Az USA Foglaló győztese: ${winner.name} (${winner.score} ponttal)!`, 'gold');
+    this.updateTurnBanner(`🏆 Campaign finished! Winner: ${winner.name}`, 'Victory');
+    this.logEvent(`🏆 USA Conquest winner: ${winner.name} (${winner.score} pts)!`, 'gold');
 
-    document.getElementById('winner-announcement').innerText = `🏆 ${winner.name} uralja az Amerikai Egyesült Államokat!`;
+    document.getElementById('winner-announcement').innerText = `🏆 ${winner.name} rules the United States!`;
 
     const podiumSlots = [
       document.getElementById('podium-p1'),
@@ -2211,13 +2216,24 @@ class SzabolcsGame {
       document.getElementById('podium-p3')
     ];
 
-    ranking.forEach((p, idx) => {
+    ranking.slice(0, 3).forEach((p, idx) => {
       const count = Object.values(this.territoryOwners).filter(id => id === p.id).length;
-      podiumSlots[idx].querySelector('.podium-player').innerHTML = `
-        <strong style="color:${p.colorHex}">${p.name}</strong><br>
-        <span style="font-size:11px;color:#ccc">${p.score} pt (${count} állam)</span>
-      `;
+      if (podiumSlots[idx]) {
+        podiumSlots[idx].querySelector('.podium-player').innerHTML = `
+          <strong style="color:${p.colorHex}">${p.name}</strong><br>
+          <span style="font-size:11px;color:#ccc">${p.score} pts (${count} states)</span>
+        `;
+      }
     });
+
+    const restBox = document.getElementById('victory-rest-ranking');
+    if (restBox) {
+      const rest = ranking.slice(3);
+      restBox.innerHTML = rest.map((p, i) => {
+        const count = Object.values(this.territoryOwners).filter(id => id === p.id).length;
+        return `<span style="margin:0 8px;"><strong>${i + 4}.</strong> <span style="color:${p.colorHex}">${p.name}</span> (${p.score} pts, ${count} states)</span>`;
+      }).join('');
+    }
 
     this.dom.modalOverlay.style.display = 'flex';
     this.dom.modalOverlay.classList.add('active');
@@ -2264,15 +2280,16 @@ class SzabolcsGame {
 
     this.players.forEach((p, idx) => {
       const card = this.dom.pCards[idx];
+      if (!card) return;
       const isMe = (p.id === this.myPlayerId);
-      card.querySelector('.player-name').innerText = isMe ? `${p.name} (Te)` : p.name;
+      card.querySelector('.player-name').innerText = isMe ? `${p.name} (You)` : p.name;
       const avatar = card.querySelector('.player-avatar');
-      if (avatar) avatar.innerText = p.isBot ? '🤖' : (p.name ? p.name.charAt(0).toUpperCase() : 'V');
+      if (avatar) avatar.innerText = p.isBot ? '🤖' : (p.name ? p.name.charAt(0).toUpperCase() : 'P');
       const botTag = card.querySelector('.bot-tag');
       if (botTag) botTag.style.display = p.isBot ? 'inline-block' : 'none';
       card.querySelector('.castle-towers').innerText = '🏰 🏰 🏰';
       card.querySelector('.score').innerText = '0';
-      card.querySelector('.sub-stat').innerText = '0 állam';
+      card.querySelector('.sub-stat').innerText = '0 states';
       card.style.opacity = '1';
     });
 
@@ -2285,8 +2302,8 @@ class SzabolcsGame {
     });
 
     this.dom.logArea.innerHTML = '';
-    const myName = this.players.find(p => p.id === this.myPlayerId)?.name || 'Vezér';
-    this.logEvent(`🌐 3 fős online hadjárat indult! Csatlakozva mint: ${myName} (${this.myPlayerId})`, 'gold');
+    const myName = this.players.find(p => p.id === this.myPlayerId)?.name || 'Player';
+    this.logEvent(`🌐 5-player online campaign started! Connected as: ${myName} (${this.myPlayerId})`, 'gold');
     this.closeModal();
 
     this.startBaseSelectionPhase();
@@ -2415,9 +2432,9 @@ class SzabolcsGame {
       const botTag = card.querySelector('.bot-tag');
       if (botTag) botTag.style.display = 'inline-block';
     }
-    this.logEvent(`[Kapcsolat] ${playerName} kilépett, a helyét egy automata vezér vette át!`, p.color);
+    this.logEvent(`[Connection] ${playerName} disconnected, replaced by an AI bot!`, p.color);
     if (this.multiplayer) {
-      this.multiplayer.showNotification(`${playerName} kilépett, átvette a gép!`);
+      this.multiplayer.showNotification(`${playerName} left, bot took over!`);
     }
 
     
@@ -2434,7 +2451,7 @@ class SzabolcsGame {
     if (becameHostNow && !this.isHost) {
       this.isHost = true;
       if (this.multiplayer) this.multiplayer.isHost = true;
-      this.logEvent(`👑 Te lettél a meccs új szobagazdája, a játék zavartalanul halad tovább!`, '#d4af37');
+      this.logEvent(`👑 You are now the new room host, the game continues smoothly!`, '#d4af37');
 
       
       if (this.dom.briefingModal && this.dom.briefingModal.style.display !== 'none') {
@@ -2465,7 +2482,7 @@ class SzabolcsGame {
   applyRemoteLifeline(playerId, type, details) {
     const p = this.players.find(x => x.id === playerId);
     if (!p) return;
-    this.logEvent(`💡 ${p.name} segítséget vett igénybe (${type === 'choice' ? 'helyes válasz' : 'tipp közelítő'})!`, p.color);
+    this.logEvent(`💡 ${p.name} used a lifeline (${type === 'choice' ? 'Hint' : 'Estimate'})!`, p.color);
   }
 
 }

@@ -49,7 +49,9 @@ class SzabolcsMultiplayer {
     this.dom.lobbyPlayerCards = [
       document.getElementById('lobby-card-p1'),
       document.getElementById('lobby-card-p2'),
-      document.getElementById('lobby-card-p3')
+      document.getElementById('lobby-card-p3'),
+      document.getElementById('lobby-card-p4'),
+      document.getElementById('lobby-card-p5')
     ];
     this.dom.btnCopyCode = document.getElementById('btn-copy-room-code');
     this.dom.btnCopyLink = document.getElementById('btn-copy-invite-link');
@@ -94,12 +96,12 @@ class SzabolcsMultiplayer {
     if (this.dom.btnCreateRoom) {
       this.dom.btnCreateRoom.addEventListener('click', () => {
         const originalText = this.dom.btnCreateRoom.innerText;
-        this.dom.btnCreateRoom.innerText = '⌛ Kapcsolódás a szerverhez...';
+        this.dom.btnCreateRoom.innerText = '⌛ Connecting to server...';
         this.dom.btnCreateRoom.disabled = true;
 
         const slowNotice = setTimeout(() => {
           if (this.dom.btnCreateRoom && this.dom.btnCreateRoom.disabled) {
-            this.dom.btnCreateRoom.innerText = '⌛ Szerver ébresztése... (~25 mp)';
+            this.dom.btnCreateRoom.innerText = '⌛ Waking up server... (~25s)';
           }
         }, 3000);
 
@@ -113,7 +115,7 @@ class SzabolcsMultiplayer {
             clearTimeout(slowNotice);
             this.dom.btnCreateRoom.innerText = originalText;
             this.dom.btnCreateRoom.disabled = false;
-            alert('⚠️ Nem sikerült kapcsolódni a szerverhez! Kérlek várj pár másodpercet és próbáld újra.');
+            alert('⚠️ Could not connect to the server! Please wait a few seconds and try again.');
           }
         );
       });
@@ -123,17 +125,17 @@ class SzabolcsMultiplayer {
       this.dom.btnJoinRoom.addEventListener('click', () => {
         const code = this.dom.inputRoomCode.value.trim().toUpperCase();
         if (!code) {
-          alert('Kérlek írd be a szobakódot a csatlakozáshoz!');
+          alert('Please enter the room code to join!');
           return;
         }
 
         const originalText = this.dom.btnJoinRoom.innerText;
-        this.dom.btnJoinRoom.innerText = '⌛ Csatlakozás...';
+        this.dom.btnJoinRoom.innerText = '⌛ Joining...';
         this.dom.btnJoinRoom.disabled = true;
 
         const slowNotice = setTimeout(() => {
           if (this.dom.btnJoinRoom && this.dom.btnJoinRoom.disabled) {
-            this.dom.btnJoinRoom.innerText = '⌛ Szerver ébresztése... (~25 mp)';
+            this.dom.btnJoinRoom.innerText = '⌛ Waking up server... (~25s)';
           }
         }, 3000);
 
@@ -147,7 +149,7 @@ class SzabolcsMultiplayer {
             clearTimeout(slowNotice);
             this.dom.btnJoinRoom.innerText = originalText;
             this.dom.btnJoinRoom.disabled = false;
-            alert('⚠️ Nem sikerült kapcsolódni a szerverhez! Kérlek ellenőrizd a szobakódot és próbáld újra.');
+            alert('⚠️ Could not connect to the server! Please check the room code and try again.');
           }
         );
       });
@@ -168,7 +170,7 @@ class SzabolcsMultiplayer {
       this.dom.btnCopyCode.addEventListener('click', () => {
         if (!this.roomCode) return;
         navigator.clipboard.writeText(this.roomCode).then(() => {
-          this.showNotification('📋 Szobakód másolva a vágólapra!');
+          this.showNotification('📋 Room code copied to clipboard!');
         });
       });
     }
@@ -179,9 +181,9 @@ class SzabolcsMultiplayer {
         const base = (window.location.protocol.startsWith('http'))
           ? `${window.location.origin}${window.location.pathname}`
           : 'https://szabolcsfoglalo.onrender.com/';
-        const url = `${base}?szoba=${this.roomCode}`;
+        const url = `${base}?room=${this.roomCode}`;
         navigator.clipboard.writeText(url).then(() => {
-          this.showNotification('🔗 Meghívó link kimásolva!');
+          this.showNotification('🔗 Invite link copied!');
         });
       });
     }
@@ -235,7 +237,7 @@ class SzabolcsMultiplayer {
     if (this.dom.inputPlayerName && this.dom.inputPlayerName.value.trim()) {
       return this.dom.inputPlayerName.value.trim().substring(0, 20);
     }
-    return 'Vezér';
+    return 'Player';
   }
 
   
@@ -320,7 +322,7 @@ class SzabolcsMultiplayer {
     
     this.socket.on('room_created', (data) => {
       if (this.dom.btnCreateRoom) {
-        this.dom.btnCreateRoom.innerText = '🏰 Új Szoba Létrehozása (Gazda)';
+        this.dom.btnCreateRoom.innerText = '🏰 Create New Room (Host)';
         this.dom.btnCreateRoom.disabled = false;
       }
       this.roomCode = data.roomCode;
@@ -336,7 +338,7 @@ class SzabolcsMultiplayer {
     
     this.socket.on('room_joined', (data) => {
       if (this.dom.btnJoinRoom) {
-        this.dom.btnJoinRoom.innerText = 'Csatlakozás';
+        this.dom.btnJoinRoom.innerText = 'Join';
         this.dom.btnJoinRoom.disabled = false;
       }
       this.roomCode = data.roomCode;
@@ -359,14 +361,14 @@ class SzabolcsMultiplayer {
     
     this.socket.on('room_error', (data) => {
       if (this.dom.btnCreateRoom) {
-        this.dom.btnCreateRoom.innerText = '🏰 Új Szoba Létrehozása (Gazda)';
+        this.dom.btnCreateRoom.innerText = '🏰 Create New Room (Host)';
         this.dom.btnCreateRoom.disabled = false;
       }
       if (this.dom.btnJoinRoom) {
-        this.dom.btnJoinRoom.innerText = 'Csatlakozás';
+        this.dom.btnJoinRoom.innerText = 'Join';
         this.dom.btnJoinRoom.disabled = false;
       }
-      alert(`⚠️ Hiba: ${data.message}`);
+      alert(`⚠️ Error: ${data.message}`);
     });
 
     
@@ -384,11 +386,11 @@ class SzabolcsMultiplayer {
 
     
     this.socket.on('player_disconnected', (data) => {
-      console.warn('[Multiplayer] Játékos kilépett vagy megszakadt:', data);
+      console.warn('[Multiplayer] Player disconnected:', data);
       if (data.newHostPlayerId && data.newHostPlayerId === this.myPlayerId) {
         this.isHost = true;
         this.game.isHost = true;
-        this.showNotification('👑 Átvetted a meccs vezetését (új szobagazda lettél)!');
+        this.showNotification('👑 You are now the new room host!');
       }
       this.game.handlePlayerDisconnect(data.playerId, data.playerName, data.newHostPlayerId);
     });
@@ -416,7 +418,7 @@ class SzabolcsMultiplayer {
       this.dom.lobbyRoomCode.innerText = this.roomCode || '---';
     }
 
-    const slots = ['p1', 'p2', 'p3'];
+    const slots = ['p1', 'p2', 'p3', 'p4', 'p5'];
     slots.forEach((slotId, idx) => {
       const card = this.dom.lobbyPlayerCards[idx];
       if (!card) return;
@@ -432,26 +434,26 @@ class SzabolcsMultiplayer {
         if (nameElem) nameElem.innerText = player.name;
         if (badgeElem) {
           if (player.isHost) {
-            badgeElem.innerText = '👑 Szobagazda';
+            badgeElem.innerText = '👑 Room Host';
             badgeElem.className = 'lobby-player-role host';
           } else if (player.isBot) {
-            badgeElem.innerText = '🤖 Gép (Bot)';
+            badgeElem.innerText = '🤖 Bot';
             badgeElem.className = 'lobby-player-role bot';
           } else {
-            badgeElem.innerText = (player.id === this.myPlayerId) ? '⭐ Te magad' : '⚔ Vezértárs';
+            badgeElem.innerText = (player.id === this.myPlayerId) ? '⭐ You' : '⚔ Teammate';
             badgeElem.className = 'lobby-player-role guest';
           }
         }
-        if (statusElem) statusElem.innerText = '✅ Csatlakozva';
+        if (statusElem) statusElem.innerText = '✅ Connected';
       } else {
         card.classList.remove('occupied');
         card.classList.add('empty');
-        if (nameElem) nameElem.innerText = 'Szabad hely...';
+        if (nameElem) nameElem.innerText = 'Open slot...';
         if (badgeElem) {
-          badgeElem.innerText = '⏳ Várakozás';
+          badgeElem.innerText = '⏳ Waiting';
           badgeElem.className = 'lobby-player-role waiting';
         }
-        if (statusElem) statusElem.innerText = 'Hívd meg barátodat!';
+        if (statusElem) statusElem.innerText = 'Invite a friend!';
       }
     });
 
@@ -460,17 +462,17 @@ class SzabolcsMultiplayer {
     if (this.isHost) {
       if (this.dom.btnStartMultiplayer) {
         this.dom.btnStartMultiplayer.style.display = 'block';
-        this.dom.btnStartMultiplayer.innerText = `⚔ Hadjárat Indítása (${totalCount}/3)`;
+        this.dom.btnStartMultiplayer.innerText = `⚔ Start Campaign (${totalCount}/5)`;
       }
       if (this.dom.btnAddBot) {
-        this.dom.btnAddBot.style.display = (totalCount < 3) ? 'inline-block' : 'none';
+        this.dom.btnAddBot.style.display = (totalCount < 5) ? 'inline-block' : 'none';
       }
       if (this.dom.lobbyStatusMsg) {
-        if (totalCount === 3) {
-          this.dom.lobbyStatusMsg.innerText = 'Minden hely betelt! Te vagy a szobagazda, indíthatod a hadjáratot!';
+        if (totalCount === 5) {
+          this.dom.lobbyStatusMsg.innerText = 'All 5 slots filled! You are the host, start the campaign whenever ready!';
           this.dom.lobbyStatusMsg.className = 'lobby-status ready';
         } else {
-          this.dom.lobbyStatusMsg.innerText = `Várakozás játékosokra (${totalCount}/3)... Oszd meg a szobakódot vagy linket barátaiddal!`;
+          this.dom.lobbyStatusMsg.innerText = `Waiting for players (${totalCount}/5)... Share the room code or invite link!`;
           this.dom.lobbyStatusMsg.className = 'lobby-status waiting';
         }
       }
@@ -478,7 +480,7 @@ class SzabolcsMultiplayer {
       if (this.dom.btnStartMultiplayer) this.dom.btnStartMultiplayer.style.display = 'none';
       if (this.dom.btnAddBot) this.dom.btnAddBot.style.display = 'none';
       if (this.dom.lobbyStatusMsg) {
-        this.dom.lobbyStatusMsg.innerText = 'Csatlakoztál a szobához! Várakozás a szobagazda indítására...';
+        this.dom.lobbyStatusMsg.innerText = 'Joined the room! Waiting for the host to start...';
         this.dom.lobbyStatusMsg.className = 'lobby-status waiting';
       }
     }
