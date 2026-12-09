@@ -327,7 +327,7 @@ class SzabolcsGame {
         <rect x="4" y="4" width="197" height="76" rx="4" fill="none" stroke="#c8a84e" stroke-width="1" />
         <text x="102" y="18" font-family="'Cinzel', serif" font-size="11" text-anchor="middle" fill="#8b6914">⚔ ★ ⚔</text>
         <text x="102" y="32" class="cartouche-title">USA HADITÉRKÉP</text>
-        <text x="102" y="44" class="cartouche-subtitle">50 Állam Hódítása • Anno Domini</text>
+        <text x="102" y="44" class="cartouche-subtitle">48 Állam Hódítása • Anno Domini</text>
         <line x1="25" y1="49" x2="180" y2="49" stroke="#c8a84e" stroke-width="0.8" />
         <g transform="translate(28, 54)">
           <rect x="0" y="0" width="37" height="5" fill="#2c1810" stroke="#7a552b" stroke-width="0.8" />
@@ -380,21 +380,6 @@ class SzabolcsGame {
     borderOutline.setAttribute('pointer-events', 'none');
     this.dom.svgMap.appendChild(borderOutline);
 
-    const seaRoutesGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-    seaRoutesGroup.setAttribute('class', 'sea-routes-layer');
-    seaRoutesGroup.setAttribute('pointer-events', 'none');
-    const ak = this.mapData.cities.find(c => c.id === 'ak');
-    const wa = this.mapData.cities.find(c => c.id === 'wa');
-    const hi = this.mapData.cities.find(c => c.id === 'hi');
-    const ca = this.mapData.cities.find(c => c.id === 'ca');
-    if (ak && wa && hi && ca) {
-      seaRoutesGroup.innerHTML = `
-        <path d="M ${ak.x},${ak.y} Q 130,300 ${wa.x},${wa.y}" fill="none" stroke="#3b78a8" stroke-width="1.4" stroke-dasharray="5,5" opacity="0.55" />
-        <path d="M ${hi.x},${hi.y} Q 250,480 ${ca.x},${ca.y}" fill="none" stroke="#3b78a8" stroke-width="1.4" stroke-dasharray="5,5" opacity="0.55" />
-      `;
-    }
-    this.dom.svgMap.appendChild(seaRoutesGroup);
-
     const compassGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
     compassGroup.setAttribute('class', 'compass-rose');
     compassGroup.setAttribute('transform', 'translate(88, 102)');
@@ -425,7 +410,7 @@ class SzabolcsGame {
       <text x="0" y="45" class="compass-label">D</text>
       <text x="-39" y="4" class="compass-label">NY</text>
       <text x="0" y="62" font-family="'Cinzel', serif" font-size="11" font-weight="900" fill="#2c1810" text-anchor="middle" letter-spacing="1.5">U.S.A.</text>
-      <text x="0" y="74" font-family="'Lora', serif" font-style="italic" font-size="8.5" font-weight="700" fill="#8b6914" text-anchor="middle">50 Állam</text>
+      <text x="0" y="74" font-family="'Lora', serif" font-style="italic" font-size="8.5" font-weight="700" fill="#8b6914" text-anchor="middle">48 Állam</text>
     `;
     this.dom.svgMap.appendChild(compassGroup);
 
