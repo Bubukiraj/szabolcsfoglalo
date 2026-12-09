@@ -374,20 +374,20 @@ class SzabolcsGame {
 
       ${rhumbLinesHtml}
 
-      <text x="510" y="38" class="vintage-region-watermark">• CANADA •</text>
-      <text x="415" y="615" class="vintage-region-watermark" transform="rotate(8 415 615)">• MEXICO •</text>
-      <text x="86" y="310" class="vintage-region-watermark" transform="rotate(-75 86 310)">• PACIFIC OCEAN •</text>
-      <text x="895" y="340" class="vintage-region-watermark" transform="rotate(-70 895 340)">• ATLANTIC OCEAN •</text>
-      <text x="645" y="592" class="vintage-region-watermark">GULF OF MEXICO</text>
+      <text x="500" y="24" class="vintage-region-watermark">• CANADA •</text>
+      <text x="275" y="540" class="vintage-region-watermark" transform="rotate(8 275 540)">• MEXICO •</text>
+      <text x="58" y="320" class="vintage-region-watermark" transform="rotate(-75 58 320)">• PACIFIC OCEAN •</text>
+      <text x="895" y="310" class="vintage-region-watermark" transform="rotate(-70 895 310)">• ATLANTIC OCEAN •</text>
+      <text x="610" y="535" class="vintage-region-watermark">GULF OF MEXICO</text>
 
-      <g class="map-cartouche" transform="translate(730, 578)" filter="url(#cartouche-shadow)">
-        <rect x="0" y="0" width="205" height="84" rx="6" fill="#fdf7ea" stroke="#7a552b" stroke-width="2" />
-        <rect x="4" y="4" width="197" height="76" rx="4" fill="none" stroke="#c8a84e" stroke-width="1" />
+      <g class="map-cartouche" transform="translate(715, 502)" filter="url(#cartouche-shadow)">
+        <rect x="0" y="0" width="205" height="82" rx="6" fill="#fdf7ea" stroke="#7a552b" stroke-width="2" />
+        <rect x="4" y="4" width="197" height="74" rx="4" fill="none" stroke="#c8a84e" stroke-width="1" />
         <text x="102" y="18" font-family="'Cinzel', serif" font-size="11" text-anchor="middle" fill="#8b6914">⚔ ★ ⚔</text>
         <text x="102" y="32" class="cartouche-title">USA WAR MAP</text>
         <text x="102" y="44" class="cartouche-subtitle">Conquest of 39 Territories • Anno Domini</text>
         <line x1="25" y1="49" x2="180" y2="49" stroke="#c8a84e" stroke-width="0.8" />
-        <g transform="translate(28, 54)">
+        <g transform="translate(28, 53)">
           <rect x="0" y="0" width="37" height="5" fill="#2c1810" stroke="#7a552b" stroke-width="0.8" />
           <rect x="37" y="0" width="37" height="5" fill="#c8a84e" stroke="#7a552b" stroke-width="0.8" />
           <rect x="74" y="0" width="37" height="5" fill="#2c1810" stroke="#7a552b" stroke-width="0.8" />
@@ -440,7 +440,7 @@ class SzabolcsGame {
 
     const compassGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
     compassGroup.setAttribute('class', 'compass-rose');
-    compassGroup.setAttribute('transform', 'translate(88, 102)');
+    compassGroup.setAttribute('transform', 'translate(76, 82)');
     compassGroup.setAttribute('pointer-events', 'none');
     compassGroup.innerHTML = `
       <circle r="38" fill="none" stroke="#8b6914" stroke-width="1.4" stroke-dasharray="2,3" opacity="0.6" />
