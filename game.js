@@ -286,7 +286,7 @@ class SzabolcsGame {
     this.dom.guessInput.disabled = true;
     const val = parseInt(this.dom.guessInput.value) || 0;
     const myId = this.isOnlineGame ? this.myPlayerId : this.players[0].id;
-    const timeSpent = Math.max(0.1, 20 - this.timeLeft);
+    const timeSpent = this.getElapsedTimeSeconds();
     this.handlePlayerAnswer(myId, val, timeSpent);
     if (this.isOnlineGame && this.multiplayer) {
       this.multiplayer.sendAction('SUBMIT_ANSWER', { playerId: myId, answer: val, timeSpent: timeSpent });
@@ -1439,7 +1439,7 @@ class SzabolcsGame {
         if (!this.isHumanParticipatingInCurrentQuestion()) return;
         sounds.playClick();
         const myId = this.isOnlineGame ? this.myPlayerId : this.players[0].id;
-        const timeSpent = Math.max(0.1, 20 - this.timeLeft);
+        const timeSpent = this.getElapsedTimeSeconds();
         this.handlePlayerAnswer(myId, idx, timeSpent);
         if (this.isOnlineGame && this.multiplayer) {
           this.multiplayer.sendAction('SUBMIT_ANSWER', { playerId: myId, answer: idx, timeSpent: timeSpent });
@@ -1487,9 +1487,16 @@ class SzabolcsGame {
     }
   }
 
+  getElapsedTimeSeconds() {
+    if (!this.questionStartTime) return Math.max(0.01, 20 - this.timeLeft);
+    const elapsed = (performance.now() - this.questionStartTime) / 1000;
+    return Math.min(20, Math.max(0.01, Math.round(elapsed * 1000) / 1000));
+  }
+
   startTimer(seconds, onComplete) {
     clearInterval(this.questionTimer);
     this.timeLeft = seconds;
+    this.questionStartTime = performance.now();
     this.dom.timerCircle.innerText = this.timeLeft;
     this.dom.timerCircle.classList.remove('urgent');
 
@@ -1572,9 +1579,10 @@ class SzabolcsGame {
         const t = setTimeout(() => {
           if (!this.playerAnswers[p.id] && this.timeLeft > 0) {
             const answerVal = this.generateBotAnswer(p);
-            this.handlePlayerAnswer(p.id, answerVal);
+            const botTime = this.getElapsedTimeSeconds();
+            this.handlePlayerAnswer(p.id, answerVal, botTime);
             if (this.isOnlineGame && this.isHost && this.multiplayer) {
-              this.multiplayer.sendAction('SUBMIT_ANSWER', { playerId: p.id, answer: answerVal, timeSpent: (20 - this.timeLeft) });
+              this.multiplayer.sendAction('SUBMIT_ANSWER', { playerId: p.id, answer: answerVal, timeSpent: botTime });
             }
           }
         }, delay);
@@ -1599,9 +1607,10 @@ class SzabolcsGame {
       const t = setTimeout(() => {
         if (!this.playerAnswers[p.id] && this.timeLeft > 0) {
           const answerVal = this.generateBotAnswer(p);
-          this.handlePlayerAnswer(p.id, answerVal);
+          const botTime = this.getElapsedTimeSeconds();
+          this.handlePlayerAnswer(p.id, answerVal, botTime);
           if (this.isOnlineGame && this.isHost && this.multiplayer) {
-            this.multiplayer.sendAction('SUBMIT_ANSWER', { playerId: p.id, answer: answerVal, timeSpent: (20 - this.timeLeft) });
+            this.multiplayer.sendAction('SUBMIT_ANSWER', { playerId: p.id, answer: answerVal, timeSpent: botTime });
           }
         }
       }, quickDelay);
@@ -1612,7 +1621,7 @@ class SzabolcsGame {
   handlePlayerAnswer(playerId, answer, customTimeSpent = null) {
     if (this.playerAnswers[playerId] !== undefined) return;
 
-    const timeSpent = (customTimeSpent !== null) ? customTimeSpent : Math.max(0.1, 20 - this.timeLeft);
+    const timeSpent = (customTimeSpent !== null) ? customTimeSpent : this.getElapsedTimeSeconds();
     let isCorrect = false;
     let diff = 999999;
 
@@ -1743,7 +1752,7 @@ class SzabolcsGame {
       }
       row.innerHTML = `
         <span><strong>${crown}${item.player.name}</strong> <span class="player-guess-tag">${guessInfo}</span></span>
-        <span>⏱️ ${item.time.toFixed(1)} s</span>
+        <span>⏱️ ${item.time.toFixed(2)} s</span>
       `;
       this.dom.revealBox.appendChild(row);
     });
