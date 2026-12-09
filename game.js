@@ -1211,23 +1211,27 @@ class SzabolcsGame {
   }
 
   drawNextQuestion(context) {
-    if (!this.choiceDeck || this.choiceDeck.length === 0) {
-      this.choiceDeck = [...(this.questions?.choice || [])];
+    const hasChoice = !!(this.questions?.choice && this.questions.choice.length > 0);
+    const hasGuess = !!(this.questions?.guess && this.questions.guess.length > 0);
+
+    if (hasChoice && (!this.choiceDeck || this.choiceDeck.length === 0)) {
       this.initQuestionDecks();
     }
-    if (!this.guessDeck || this.guessDeck.length === 0) {
-      this.guessDeck = [...(this.questions?.guess || [])];
+    if (hasGuess && (!this.guessDeck || this.guessDeck.length === 0)) {
       this.initQuestionDecks();
     }
 
-    
     let isGuess = false;
-    if (this.lastQuestionType === 'guess') {
-      isGuess = Math.random() < 0.35;
-    } else if (this.lastQuestionType === 'choice') {
-      isGuess = Math.random() < 0.55;
+    if (hasGuess && hasChoice) {
+      if (this.lastQuestionType === 'guess') {
+        isGuess = Math.random() < 0.35;
+      } else if (this.lastQuestionType === 'choice') {
+        isGuess = Math.random() < 0.55;
+      } else {
+        isGuess = Math.random() < 0.45;
+      }
     } else {
-      isGuess = Math.random() < 0.45;
+      isGuess = hasGuess && !hasChoice;
     }
 
     let deck = isGuess ? this.guessDeck : this.choiceDeck;
